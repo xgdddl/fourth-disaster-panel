@@ -1,15 +1,15 @@
 {
-  "version": "1.3.30",
-  "tag": "v1.3.30",
+  "version": "1.3.31",
+  "tag": "v1.3.31",
   "repository": "xgdddl/fourth-disaster-panel",
   "runtimePath": "suite/index.js",
-  "runtimeBytes": 4082956,
-  "runtimeSHA256": "d115ea6536488b63cadca330798677849f0f2e01e85a4f83efeb40168ec2d121",
-  "entry": "fourth-disaster-online-v1.3.30.json",
-  "entryBytes": 26339,
-  "entrySHA256": "02a2f5caec46ff0251bb2a48f8bd0038bab860314a8cb2815c3d2e57cf70cd49",
-  "cdn": "https://cdn.jsdelivr.net/gh/xgdddl/fourth-disaster-panel@v1.3.30/suite/index.js",
-  "baseVersion": "1.3.29",
+  "runtimeBytes": 4083978,
+  "runtimeSHA256": "00c7babfabfa909ed35a2ffa2d01169cca426464bd7a9fda759227addc67bb86",
+  "entry": "fourth-disaster-online-v1.3.31.json",
+  "entryBytes": 26312,
+  "entrySHA256": "c7639c567626b2262e1f7c16d8c5bdf524fbb4dad5c785d29f3d06072c4ce136",
+  "cdn": "https://cdn.jsdelivr.net/gh/xgdddl/fourth-disaster-panel@v1.3.31/suite/index.js",
+  "baseVersion": "1.3.30",
   "workshopBusinessUnchanged": true,
   "readerBusinessUnchanged": true,
   "deliveryDir": "交付/第四天灾-最终整合在线版-V1.3.29-20261110",
@@ -136,8 +136,8 @@
     "automaticAndAuditModesLiveTested": false,
     "otherProvidersLiveTested": false
   },
-  "baseRuntimeSHA256": "642df700744826e1902bb849d54b596daab73ef552edf69163d22bf90600c835",
-  "scope": "Branch anchor & auto-advance fixes, standalone community fix, over-defensive guard cleanup, mobile/touch/scroll/popover/combat fixes, dual-theme & mobile typography/padding polish, 4-CDN failover entry",
+  "baseRuntimeSHA256": "d115ea6536488b63cadca330798677849f0f2e01e85a4f83efeb40168ec2d121",
+  "scope": "Fix white-card contrast bug in immersive reader embedded drawers when main panel is in light theme; improve map footer contrast",
   "generationAndMvuLogicUnchanged": true,
   "realModelCallsThisRelease": 0,
   "verification": {
@@ -151,9 +151,9 @@
     "note": "All retained controlled and live acceptance statistics are historical V1.3.26 evidence. V1.3.27 changes only CSS and release metadata; no model calls repeated."
   },
   "fallbackCdns": [
-    "https://fastly.jsdelivr.net/gh/xgdddl/fourth-disaster-panel@v1.3.30/suite/index.js",
-    "https://gcore.jsdelivr.net/gh/xgdddl/fourth-disaster-panel@v1.3.30/suite/index.js",
-    "https://testingcf.jsdelivr.net/gh/xgdddl/fourth-disaster-panel@v1.3.30/suite/index.js"
+    "https://fastly.jsdelivr.net/gh/xgdddl/fourth-disaster-panel@v1.3.31/suite/index.js",
+    "https://gcore.jsdelivr.net/gh/xgdddl/fourth-disaster-panel@v1.3.31/suite/index.js",
+    "https://testingcf.jsdelivr.net/gh/xgdddl/fourth-disaster-panel@v1.3.31/suite/index.js"
   ],
   "entryFailoverTimeoutMs": 8000
 }
