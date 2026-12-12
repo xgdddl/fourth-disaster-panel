@@ -1,12 +1,12 @@
-/* Fourth Disaster 1.3.29: one owner for panel, workshop and reader. */
+/* Fourth Disaster 1.3.30: one owner for panel, workshop and reader. */
 export default async function installSuite(helpers={}){
  const {setChatMessages,$,Mvu,SillyTavern,YAML,_,createAccessoryItem,createAewRunGuard,createArchiveRepairs,createArmorItem,createAudio,createBagItem,createCascadeTexture,createCatalog,createChatMessages,createController,createDefaultSetCallback,createEmptyEquipEffects,createIndex,createPanel,createReaderRecordDetails,createReaderSceneTheme,createSchemas,createSettingsSchema,createSkillItem,createWeaponItem,createWorldRecords,createWorldbookEntries,deleteWorldbookEntries,deleteZPrefixed,eventCard,eventChangeError,eventFinished,eventOn,eventOnce,formatCheckFormula,formatDamageResult,generate,generateCommunityPosts,generateCrossSectionSummary,generateHistoryReference,generateId,generatePosts,generatePostsMerged,generatePostsSequential,generateRaw,getAllVariables,getAllowedProps,getAttributesCost,getAvailParts,getBreakBonus,getButtonEvent,getByKey,getByValue,getCampColor,getCharWorldbookNames,getCharacterRef,getChatMessages,getChatWorldbookName,getClassList,getClassOrder,getCompletions,getComponentBounds,getComponentInstances,getComponentName,getComponentRenderCode,getCurrentData,getCurrentMessageId,getDefaultAvatarIcon,getDiscardQuantityBounds,getEquipEffectsFromDescription,getEquipSlotIcon,getFilteredAndSortedData,getGlobalWorldbookNames,getHeroData,getHeroSummary,getHpBarStateClass,getIdentifier,getInspectorState,getInspectorTree,getInvDraft,getItemIcon,getKeyframes,getLastMessageId,getLatestMvuWriteContext,getLevel,getLevelRules,getLoreDraft,getLoreSummary,getModelList,getMvuDataSafe,getMvuGlobal,getMvuStatData,getOptions,getQuestRareColor,getRepStyle,getScriptId,getSettings,getSkillExp,getSkillsDraft,getTemplateColorClass,getTemplateMultiplier,getVal,getValidSubTab,getValue,getVariables,getVariantOrder,getVariants,getWorldbook,getWorldbookNames,getZsdFontScale,iframe_events,insertOrAssignVariables,jQuery,loadFromSlot,loadGroup,loadLoreEntries,loadModels,loadPrefs,loadProfile,loadRoot,reloadIframe,replaceVariables,replaceWith,retrieveLoreContext,saveAvatars,saveBooks,saveDetailsState,saveProfile,saveRoot,saveSchedule,saveSlot,saveSubTabs,saveTheme,saveToSlot,saveUI,setActive,setAttr,setBusy,setDiscardQuantity,setLevel,setMode,setPair,setPlayMode,setScene,setText,stopRun,tavern_events,toastr,triggerAIInventory,triggerAILore,triggerAISkills,triggerSlash,updateAiDiagnostic,updateBarVisual,updateBooks,updateFactions,updateFn,updateForumLineageLink,updateMajorRegions,updateMaxTotal,updatePlotToMvu,updatePluginSettings,updateScheduleFields,updateSelects,updateSlotUI,updateTotalAgiMod,updateVariablesWith,waitForReply,waitForTerminal,waitGlobalInitialized,z}=helpers;
  const host=window.parent||window,doc=host.document;
  const previous=host.__AEU_FINAL_SUITE__;
- if(previous?.version==='1.3.29'&&previous.state==='ready')return previous;
- if(previous?.version==='1.3.29'&&previous.state==='loading')return previous.ready;
+ if(previous?.version==='1.3.30'&&previous.state==='ready')return previous;
+ if(previous?.version==='1.3.30'&&previous.state==='loading')return previous.ready;
  let cancelled=false;
- const suite={version:'1.3.29',state:'loading',components:{panel:false,workshop:false,reader:false},open(){host.__AEU_IMMERSIVE_READER__?.open?.();},openWorkshop(){host.__FOURTH_WORKSHOP__?.open?.();},dispose(){if(cancelled)return;cancelled=true;suite.state='disposed';host.__AEU_IMMERSIVE_READER__?.destroy?.();host.__FOURTH_WORKSHOP__?.dispose?.();for(const key of ['__AEU_MOBILE_NAV__','__AEU_MAP__','__AEU_SHELL__','__AELDERAN_WORLD_ENGINE__'])try{globalThis[key]?.dispose?.();}catch{}if(host.__AEU_FINAL_SUITE__===suite)delete host.__AEU_FINAL_SUITE__;}};
+ const suite={version:'1.3.30',state:'loading',components:{panel:false,workshop:false,reader:false},open(){host.__AEU_IMMERSIVE_READER__?.open?.();},openWorkshop(){host.__FOURTH_WORKSHOP__?.open?.();},dispose(){if(cancelled)return;cancelled=true;suite.state='disposed';doc.getElementById('aeu-polish-v1330-css')?.remove();host.__AEU_IMMERSIVE_READER__?.destroy?.();host.__FOURTH_WORKSHOP__?.dispose?.();for(const key of ['__AEU_MOBILE_NAV__','__AEU_MAP__','__AEU_SHELL__','__AELDERAN_WORLD_ENGINE__'])try{globalThis[key]?.dispose?.();}catch{}if(host.__AEU_FINAL_SUITE__===suite)delete host.__AEU_FINAL_SUITE__;}};
  host.__AEU_FINAL_SUITE__=suite;window.addEventListener('pagehide',()=>suite.dispose(),{once:true});
  async function waitFor(predicate,message){const deadline=Date.now()+15000;while(!predicate()){if(cancelled)throw new Error('suite closed');if(Date.now()>deadline)throw new Error(message);await new Promise(resolve=>host.setTimeout(resolve,75));}}
  function startPanel(){
@@ -483,9 +483,13 @@ function zoom(root,value,px,py,smooth=false){const c=cameras.get(root);if(!c)ret
     for(const root of roots()){if(!cameraMath)continue;const view=root.querySelector('.aemap-viewport');if(!view||view.clientWidth<20)continue;if(!cameras.has(root)){fitCanvas(root);if(!observer)observer=new (window.parent||window).ResizeObserver(entries=>{for(const e of entries){const root=e.target.closest('[data-aemap-root]');if(root)fitCanvas(root);}});observer.observe(view);}}}
   function dispose(){for(const [name,fn,opts]of listeners)doc.removeEventListener(name,fn,opts);for(const c of cameras.values()){clearTimeout(c.timer);if(c.frame)cancelAnimationFrame(c.frame);}observer?.disconnect();overlay?.remove();doc.querySelector('.aemap-migration')?.remove();cameras.clear();pointers.clear();}
   // Stop the original statusbar's delegated grab-to-scroll before it sees the
-  // compatibility mouse/touch event. Pointer events remain owned by this map.
-  const stopLegacyPan=event=>{if(event.target.closest?.('.aemap-viewport'))event.stopPropagation();};
-  const listeners=[['click',onClick,true],['input',onInput,true],['change',onInput,true],['wheel',onWheel,{capture:true,passive:false}],['mousedown',stopLegacyPan,true],['touchstart',stopLegacyPan,{capture:true,passive:true}],['keydown',onKey,true],['pointerdown',onPointerDown,true],['pointermove',onPointerMove,true],['pointerup',onPointerUp,true],['pointercancel',onPointerUp,true],['load',onLoad,true],['error',onError,true]];
+  // compatibility mouse/touch event. Pointer events remain owned by this map,
+  // while .aemap-side / .aemap-directory keep native touch scrolling unobstructed.
+  const stopLegacyPan=event=>{
+    if(event.target.closest?.('.aemap-side,.aemap-directory'))return;
+    if(event.target.closest?.('.aemap-viewport'))event.stopPropagation();
+  };
+  const listeners=[['click',onClick,true],['input',onInput,true],['change',onInput,true],['wheel',onWheel,{capture:true,passive:false}],['mousedown',stopLegacyPan,true],['touchstart',stopLegacyPan,{capture:true,passive:true}],['touchmove',stopLegacyPan,{capture:true,passive:true}],['keydown',onKey,true],['pointerdown',onPointerDown,true],['pointermove',onPointerMove,true],['pointerup',onPointerUp,true],['pointercancel',onPointerUp,true],['load',onLoad,true],['error',onError,true]];
   for(const [name,fn,opts]of listeners)doc.addEventListener(name,fn,opts);
   globalThis.__AEU_MAP__={render,decorate,dispose,isInteracting,coordinateRows,coordinateFrame,migrateCoordinates,normalizedCoord,percentage};
 })();
@@ -3026,13 +3030,16 @@ function zoom(root,value,px,py,smooth=false){const c=cameras.get(root);if(!c)ret
             const logs = getVal(sd, '任务日志', {}) || {};
             let pRaw = [], rRaw = [];
 
+            const isValidQuestEntry = (k, v) => k && !['无', '接受任务', '接收任务', '发布任务', '$meta'].includes(String(k).trim()) && v && typeof v === 'object';
             if(logs.发布任务 && typeof logs.发布任务 === 'object') {
                 Object.entries(logs.发布任务).forEach(([k,v]) => {
+                    if (!isValidQuestEntry(k, v)) return;
                     pRaw.push({ id: safeIdStr('pub_' + k), name: k, data: v });
                 });
             }
             if(logs.接收任务 && typeof logs.接收任务 === 'object') {
                 Object.entries(logs.接收任务).forEach(([k,v]) => {
+                    if (!isValidQuestEntry(k, v)) return;
                     rRaw.push({ id: safeIdStr('rcv_' + k), name: k, data: v });
                 });
             }
@@ -4542,6 +4549,7 @@ function zoom(root,value,px,py,smooth=false){const c=cameras.get(root);if(!c)ret
             }
 
             const sd = getMvuDataSafe();
+            const mainScrollTop = content[0] ? content[0].scrollTop : 0;
             let scrollStates = {};
             content.find('.scroll-capture').each(function() {
                 let id = $(this).attr('id') || 'main';
@@ -4564,6 +4572,7 @@ function zoom(root,value,px,py,smooth=false){const c=cameras.get(root);if(!c)ret
             const targetInput = content.find('#aelderan-craft-target');
             if (targetInput.length > 0) { targetInput.val(craftTarget); }
 
+            if (content[0] && mainScrollTop > 0) content[0].scrollTop = mainScrollTop;
             content.find('.scroll-capture').each(function() {
                 let id = $(this).attr('id') || 'main';
                 if (scrollStates[id]) $(this).scrollTop(scrollStates[id]);
@@ -4609,13 +4618,14 @@ function zoom(root,value,px,py,smooth=false){const c=cameras.get(root);if(!c)ret
         function redrawRecordView() {
             const sd = window.AELDERAN_LAST_VALID_DATA?.data;
             if (!sd || !['quest', 'social', 'world', 'camp', 'pet'].includes(aelderanState.currentTab)) return render();
-            const host = content[0], scrolls = [];
+            const host = content[0], hostScrollTop = host ? host.scrollTop : 0, scrolls = [];
             for (const el of host.querySelectorAll('.scroll-capture')) if (el.id && el.scrollTop) scrolls.push([el.id, el.scrollTop]);
             // A view preference does not change the theme, outer window or map. Use
             // the exact original record renderer without rebuilding that chrome.
             try { content.html(renderModules[aelderanState.currentTab](sd)); }
             catch (_) { return render(); }
             globalThis.__AEU_SHELL__?.statusRendered?.(sd);
+            if (host && hostScrollTop > 0) host.scrollTop = hostScrollTop;
             for (const [id, top] of scrolls) {
                 const el = document.getElementById(id);
                 if (el && host.contains(el)) el.scrollTop = top;
@@ -6507,24 +6517,24 @@ function zoom(root,value,px,py,smooth=false){const c=cameras.get(root);if(!c)ret
         });
 
         let isDown = false, startY, scrollTopTarget;
-        content.on('mousedown.aelderan touchstart.aelderan', '.scroll-capture', function(e) { e.stopPropagation(); });
-        content.on('mousedown.aelderan touchstart.aelderan', e => {
-            if ($(e.target).closest('.aelderan-map-viewport').length) return;
+        // 仅在桌面鼠标拖拽空白处时启用辅助滚动；绝不劫持手机触控（touchstart/touchmove），也绝不干扰新版地图(.aemap)及地点详情/索引的原生滑动。
+        content.on('mousedown.aelderan', '.scroll-capture', function(e) { e.stopPropagation(); });
+        content.on('mousedown.aelderan', e => {
+            if (e.button !== 0) return;
+            if ($(e.target).closest('.aelderan-map-viewport, .aemap, input, textarea, select, button, a, summary, label').length) return;
             let target = $(e.target).closest('.scroll-capture');
             if(target.length === 0) target = content;
             isDown = true;
-            const evt = e.type.includes('touch') ? e.originalEvent.touches[0] : e;
-            startY = evt.pageY - target.offset().top;
+            startY = e.pageY - target.offset().top;
             scrollTopTarget = target;
         });
-        content.on('mouseleave.aelderan mouseup.aelderan touchend.aelderan', () => { isDown = false; });
-        content.on('mousemove.aelderan touchmove.aelderan', e => {
+        content.on('mouseleave.aelderan mouseup.aelderan', () => { isDown = false; });
+        content.on('mousemove.aelderan', e => {
             if(isDown && scrollTopTarget) {
-                const evt = e.type.includes('touch') ? e.originalEvent.touches[0] : e;
-                const delta = evt.pageY - scrollTopTarget.offset().top - startY;
+                const delta = e.pageY - scrollTopTarget.offset().top - startY;
                 if(Math.abs(delta) > 2) {
                     scrollTopTarget.scrollTop(scrollTopTarget.scrollTop() - delta * 1.5);
-                    startY = evt.pageY - scrollTopTarget.offset().top;
+                    startY = e.pageY - scrollTopTarget.offset().top;
                     if (e.cancelable) e.preventDefault();
                 }
             }
@@ -12706,50 +12716,10 @@ ${authorIdPrompt.trim()}`;
   function mountSectionSchemeUi() {
     console.log("[Zsd-SCHEME]", "开始监听论坛设置页（含同源子 iframe）");
     const disposeDocuments = observeDocumentGraph(document, inject);
-    let attempts = 0;
-    let lastReloadAt = 0;
-    const hydrateAndReload = () => {
-      const result = hydrateActiveSectionScheme();
-      if (result !== "updated" || Date.now() - lastReloadAt < 5e3) return;
-      lastReloadAt = Date.now();
-      console.log("[Zsd-SCHEME]", "角色卡事件后发现已保存方案，重载论坛");
-      if (typeof reloadIframe === "function") reloadIframe();
-      else if (window.TavernHelper?.reloadIframe) window.TavernHelper.reloadIframe();
-      else window.location.reload();
-    };
-    let eventSource = null;
-    let eventType = null;
-    let eventHandler = null;
-    try {
-      const context = typeof SillyTavern !== "undefined" && SillyTavern.getContext?.();
-      eventSource = context?.eventSource;
-      eventType = context?.event_types?.CHAT_CHANGED || context?.eventTypes?.CHAT_CHANGED;
-      if (eventSource?.on && eventType) {
-        eventHandler = () => setTimeout(hydrateAndReload, 250);
-        eventSource.on(eventType, eventHandler);
-        console.log("[Zsd-SCHEME]", "已监听角色/聊天切换事件");
-      }
-    } catch (error) {
-      console.warn("[Zsd-SCHEME] CHAT_CHANGED 监听不可用:", error?.message || error);
-    }
-    const timer = setInterval(() => {
-      attempts += 1;
-      const result = hydrateActiveSectionScheme();
-      if (result === "updated" && Date.now() - lastReloadAt >= 5e3) {
-        clearInterval(timer);
-        lastReloadAt = Date.now();
-        console.log("[Zsd-SCHEME]", "角色卡延迟就绪，重载论坛以应用已保存方案");
-        if (typeof reloadIframe === "function") reloadIframe();
-        else if (window.TavernHelper?.reloadIframe) window.TavernHelper.reloadIframe();
-        else window.location.reload();
-      } else if (result === "none" && attempts >= 30 || attempts >= 30) {
-        clearInterval(timer);
-      }
-    }, 500);
+    // 禁用旧 Z 论坛残留的自动 reloadIframe 轮询：统一整合版自行管理板块，
+    // 自动重载会导致整套面板在酒馆里每 5 秒反复消失又出现。
     return () => {
       disposeDocuments();
-      clearInterval(timer);
-      if (eventSource?.off && eventType && eventHandler) eventSource.off(eventType, eventHandler);
     };
   }
 
@@ -13400,7 +13370,7 @@ ${authorIdPrompt.trim()}`;
   const CHAT_SCOPE = { type: 'chat' };
   const GLOBAL_SCOPE = { type: 'global' };
   const CHARACTER_SCOPE = { type: 'character' };
-  const ENGINE_VERSION = '0.10.19';
+  const ENGINE_VERSION = '0.10.20';
   const CALL_MODULES = [
     { id: 'world', name: '世界', detail: '经济、政治、环境、技术与持续局势', stage: '独立世界推演' },
     { id: 'actors', name: '人物', detail: 'NPC、玩家、生物先筛选，再合为一批；人数不增加API次数', stage: '独立人物推演' },
@@ -13581,13 +13551,16 @@ function createAewRunGuard({storage, locks, now=Date.now, interval=setInterval, 
   let narrativeTimer = null;
   let narrativeRevision = 0;
   let mvuListenerName = '';
+  let mvuStartListenerName = '';
+  let lastSettledTurnKey = '';
+  let lastPendingBypassPromptAt = 0;
   const communityDrafts = new Map();
   const journalDisclosure = new Map();
   const eventHandles = [];
 
   try { globalThis.__AELDERAN_WORLD_ENGINE_CLEANUP__?.(); } catch { /* 首次启动 */ }
 
-  const clone = value => JSON.parse(JSON.stringify(value));
+  const clone = value => value === undefined ? undefined : JSON.parse(JSON.stringify(value));
   const nowIso = () => new Date().toISOString();
   const safeObject = value => value && typeof value === 'object' && !Array.isArray(value) ? value : {};
   const safeArray = value => Array.isArray(value) ? value : [];
@@ -13634,6 +13607,8 @@ function createAewRunGuard({storage, locks, now=Date.now, interval=setInterval, 
         间隔游戏天数: 1,
         已累计轮数: 0,
         上次处理消息: -1,
+        上次处理消息指纹: '',
+        最近自动状态: '',
         上次世界时间: '',
         上次世界小时: null,
         世界书轮换游标: 0,
@@ -13729,6 +13704,8 @@ function createAewRunGuard({storage, locks, now=Date.now, interval=setInterval, 
       out.调度.模式 = '按轮数';
       out.调度.间隔轮数 = 1;
     }
+    // 控制台无单独的“启用”开关，只要选了自动模式就确保启用，避免旧存档启用=false导致永久不触发。
+    if (out.调度.模式 !== '手动') out.调度.启用 = true;
     if (src.调度?.间隔游戏天数 == null) {
       out.调度.间隔游戏天数 = Math.max(1, Math.ceil((Number(src.调度?.间隔游戏小时) || 12) / 24));
     }
@@ -13964,17 +13941,58 @@ function createAewRunGuard({storage, locks, now=Date.now, interval=setInterval, 
     return root;
   }
 
+  function getTavernHost() {
+    try { if (window.parent?.SillyTavern?.getContext) return window.parent.SillyTavern; } catch { /* 跨窗口 */ }
+    if (typeof SillyTavern !== 'undefined' && SillyTavern?.getContext) return SillyTavern;
+    return globalThis.SillyTavern || null;
+  }
+
+  function getTavernContext() {
+    try { return getTavernHost()?.getContext?.() || null; } catch { return null; }
+  }
+
+  // 正文锚只看剧情本身：剥离变量块、思考块、注释和样式代码，避免 MVU 变量修复或思考块微调破坏分支基底。
+  function anchorMessageText(value) {
+    return text(value)
+      .replace(/<!--[\s\S]*?-->/g, '')
+      .replace(/<(think|thinking|analysis|script|style|UpdateVariable|JSONPatch)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, '')
+      .replace(/<(?:UpdateVariable|JSONPatch)\b[^>]*>[\s\S]*$/gi, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
   // 快照只包含这个插件的状态与 AE 帖子，不回写 MVU / stat_data / 酒馆正文。
   function storyAnchors(chat = null) {
-    if (!chat) { try { chat = safeArray(SillyTavern.getContext().chat); } catch { chat = []; } }
+    if (!chat) {
+      try { chat = safeArray(getTavernContext()?.chat); } catch { chat = []; }
+    }
     let key = 'aew-origin';
-    const anchors = [{ 键: key, 消息数: 0 }];
+    let legacyKey = 'aew-origin';
+    const anchors = [{ 键: key, 旧键: legacyKey, 楼层键: '', 消息数: 0 }];
     safeArray(chat).forEach((message, index) => {
-      key = stableId(JSON.stringify([key, !!message.is_user, !!message.is_system,
-        text(message.mes || message.message), message.swipe_id ?? null]));
-      anchors.push({ 键: key, 消息数: index + 1 });
+      const raw = text(message?.mes || message?.message);
+      const clean = anchorMessageText(raw);
+      const isUser = !!message?.is_user;
+      const isSystem = !!message?.is_system;
+      const floorKey = stableId(JSON.stringify([isUser, isSystem, clean]));
+      key = stableId(JSON.stringify([key, floorKey]));
+      legacyKey = stableId(JSON.stringify([legacyKey, isUser, isSystem, raw, message?.swipe_id ?? null]));
+      anchors.push({ 键: key, 旧键: legacyKey, 楼层键: floorKey, 消息数: index + 1 });
     });
     return anchors;
+  }
+
+  function serializeAnchor(anchor, anchors = null, worldTime = '') {
+    if (!anchor) return null;
+    const count = Math.max(0, Number(anchor.消息数) || 0);
+    let floorKeys = Array.isArray(anchor.楼层键) ? anchor.楼层键.slice(0, count) : null;
+    if (!floorKeys && Array.isArray(anchors) && anchors.length > count) {
+      floorKeys = anchors.slice(1, count + 1).map(item => text(item?.楼层键));
+    }
+    const out = { 键: text(anchor.键), 消息数: count };
+    if (worldTime || anchor.世界时间) out.世界时间 = text(worldTime || anchor.世界时间);
+    if (floorKeys) out.楼层键 = floorKeys;
+    return out;
   }
 
   function snapshotState(root) {
@@ -13987,48 +14005,109 @@ function createAewRunGuard({storage, locks, now=Date.now, interval=setInterval, 
     return clone(state);
   }
 
-  function rememberCheckpoint(root, anchor = storyAnchors().at(-1), posts = readScope(CHAT_SCOPE).AEposts) {
+  function rememberCheckpoint(root, anchor = null, posts = readScope(CHAT_SCOPE).AEposts, anchorsList = null) {
     const continuity = root.连续存档;
-    const point = { 锚: { ...anchor, 世界时间: root.调度.上次世界时间 },
+    const list = anchorsList || storyAnchors();
+    const target = anchor || list.at(-1);
+    const storedAnchor = serializeAnchor(target, list, root.调度.上次世界时间);
+    const point = { 锚: storedAnchor,
       状态: snapshotState(root), 帖子: clone(safeObject(posts)), 保存时间: nowIso() };
-    const points = [...safeArray(continuity.快照).filter(item => item.锚.键 !== anchor.键), point];
+    const points = [...safeArray(continuity.快照).filter(item => item.锚.键 !== storedAnchor.键), point];
     const limit = Math.max(2, Math.min(8, Number(root.调度.分支快照数) || 6));
     while (points.length > limit || (points.length > 2 && JSON.stringify(points).length > MAX_CHECKPOINT_CHARS)) points.shift();
     // 保留至少两个完整基底；若单个聊天本身太大，明确报告，不截断帖子假装可恢复。
     continuity.快照 = points;
-    continuity.当前锚 = { ...anchor };
+    continuity.当前锚 = serializeAnchor(target, list);
     continuity.容量提醒 = JSON.stringify(points).length > MAX_CHECKPOINT_CHARS
       ? '完整快照超过建议容量；请导出备份，或减少历史帖子。旧数据未被截断。' : '';
     continuity.状态 = `已保存 ${points.length} 个正文基底`;
     return root;
   }
 
-  function reconcileStoryBranch(root, anchors = storyAnchors(), posts = readScope(CHAT_SCOPE).AEposts) {
-    const continuity = root.连续存档, current = anchors.at(-1);
-    if (!continuity.当前锚) {
-      rememberCheckpoint(root, current, posts);
-      return { root, posts, changed: false };
+  function reconcileStoryBranch(root, anchors = null, posts = readScope(CHAT_SCOPE).AEposts) {
+    const provided = Array.isArray(anchors);
+    if (!provided) anchors = storyAnchors();
+    const continuity = root.连续存档, current = anchors.at(-1) || { 键: 'aew-origin', 旧键: 'aew-origin', 消息数: 0 };
+    if (!provided && anchors.length <= 1 && Number(continuity.当前锚?.消息数) > 0) {
+      const ctx = getTavernContext();
+      if (!ctx || (!ctx.chatId && ctx.characterId == null && ctx.groupId == null)) {
+        return { root, posts, changed: false };
+      }
     }
-    if (continuity.当前锚.键 === current.键) {
+    if (!continuity.当前锚) {
+      rememberCheckpoint(root, current, posts, anchors);
       continuity.冲突 = false;
       return { root, posts, changed: false };
     }
-    const matches = new Set(anchors.map(item => item.键));
-    if (matches.has(continuity.当前锚.键)) return { root, posts, changed: false };
-    const point = continuity.快照.filter(item => matches.has(item.锚.键))
-      .sort((a, b) => b.锚.消息数 - a.锚.消息数).at(0);
-    // 先定位可用基底，再保存离开的分支，避免容量裁剪恰好淘汰待恢复的基底。
-    rememberCheckpoint(root, continuity.当前锚, posts);
-    if (!point) {
-      continuity.冲突 = true;
-      continuity.状态 = '当前正文不在已保存的基底范围内；已暂停世界推进与正文注入，旧分支仍保留。';
-      return { root, posts, changed: false, blocked: true };
+    const anchorMatch = (savedKey) => {
+      if (!savedKey) return null;
+      return anchors.find(item => item.键 === savedKey || item.旧键 === savedKey) || null;
+    };
+    const exactMatch = (current.键 === continuity.当前锚.键 || current.旧键 === continuity.当前锚.键);
+    if (exactMatch) {
+      continuity.冲突 = false;
+      continuity.当前锚 = serializeAnchor(current, anchors);
+      if (text(continuity.状态).includes('不在已保存') || text(continuity.状态).includes('冲突')) {
+        continuity.状态 = `已对齐第 ${current.消息数} 条正文基底（共 ${continuity.快照.length} 个快照）`;
+      }
+      return { root, posts, changed: false };
     }
-    const restored = normalizeRoot(point.状态);
-    for (const key of SCHEDULE_SETTINGS) restored.调度[key] = clone(root.调度[key]);
-    restored.连续存档 = { ...continuity, 当前锚: { 键: point.锚.键, 消息数: point.锚.消息数 },
-      冲突: false, 状态: `已恢复到第 ${point.锚.消息数} 条正文的后台基底；其他分支快照保留` };
-    return { root: restored, posts: clone(point.帖子), changed: true };
+    const prefixMatch = anchorMatch(continuity.当前锚.键);
+    if (prefixMatch) {
+      continuity.冲突 = false;
+      continuity.当前锚 = serializeAnchor(prefixMatch, anchors);
+      if (text(continuity.状态).includes('不在已保存') || text(continuity.状态).includes('冲突')) {
+        continuity.状态 = `已对齐第 ${prefixMatch.消息数} 条正文基底，继续沿当前剧情推进`;
+      }
+      return { root, posts, changed: false };
+    }
+    const matchedPoints = safeArray(continuity.快照)
+      .map(item => ({ item, match: anchorMatch(item?.锚?.键) }))
+      .filter(entry => !!entry.match)
+      .sort((a, b) => b.match.消息数 - a.match.消息数);
+    const best = matchedPoints[0];
+    // 先定位可用基底，再保存离开的分支（且冲突态下不重复覆盖），避免容量裁剪恰好淘汰待恢复的基底。
+    if (!continuity.冲突) rememberCheckpoint(root, continuity.当前锚, posts, anchors);
+    if (best) {
+      const point = best.item;
+      const restored = normalizeRoot(point.状态);
+      for (const key of SCHEDULE_SETTINGS) if (root.调度[key] !== undefined) restored.调度[key] = clone(root.调度[key]);
+      restored.连续存档 = { ...continuity, 当前锚: serializeAnchor(best.match, anchors),
+        冲突: false, 状态: `已恢复到第 ${best.match.消息数} 条正文的后台基底；其他分支快照保留` };
+      return { root: restored, posts: clone(point.帖子), changed: true };
+    }
+    // 兼容非破坏性改动：旧版 V1.3.29 锚（含变量块/swipe_id）升级、历史局部微调，或仅最后一条切换且缺少 N-1 快照时，自动平滑对齐而不误锁。
+    const oldAnchor = continuity.当前锚;
+    const oldCount = Math.max(0, Number(oldAnchor?.消息数) || 0);
+    if (oldCount > 0 && current.消息数 >= oldCount) {
+      const targetAnchor = anchors[oldCount] || current;
+      const oldFloorKeys = Array.isArray(oldAnchor.楼层键) ? oldAnchor.楼层键 : null;
+      if (!oldFloorKeys) {
+        continuity.冲突 = false;
+        continuity.当前锚 = serializeAnchor(targetAnchor, anchors);
+        continuity.状态 = `已自动升级第 ${targetAnchor.消息数} 条正文基底（忽略变量块与格式修订），原有世界与社区已保留`;
+        return { root, posts, changed: false };
+      }
+      let sameCount = 0;
+      for (let i = 0; i < oldCount; i++) {
+        if (oldFloorKeys[i] && oldFloorKeys[i] === anchors[i + 1]?.楼层键) sameCount++;
+      }
+      const diffCount = oldCount - sameCount;
+      const minorEdit = diffCount === 0
+        || diffCount <= 1
+        || (oldCount >= 5 && diffCount <= 2 && sameCount / oldCount >= 0.8);
+      if (minorEdit) {
+        continuity.冲突 = false;
+        continuity.当前锚 = serializeAnchor(targetAnchor, anchors);
+        continuity.状态 = diffCount === 0
+          ? `已对齐第 ${targetAnchor.消息数} 条正文基底`
+          : `检测到局部正文修订或末楼切换（变动 ${diffCount} 楼），已保留世界与社区并平滑更新基底；旧分支快照已保留`;
+        return { root, posts, changed: false };
+      }
+    }
+    continuity.冲突 = true;
+    continuity.状态 = '当前正文与已保存分支差异较大且不在快照范围内；已暂停推进以保护旧分支。可在下方“保留世界与社区并对齐当前正文”或“建立空白基底”。';
+    return { root, posts, changed: false, blocked: true };
   }
 
   function synchronizeStoryBranch() {
@@ -14206,12 +14285,16 @@ function aeuCommunityMaterialMismatch(writing, sources, clock = '', discussionOn
   const numbers = new Set(basis.match(/\d+(?:[.\-]\d+)?/g) || []);
   const clauses = text(writing).split(/[，,。！？!?；;\n]+/).filter(Boolean);
   const outcomes = ['反杀','击杀','杀死','首杀','通关','战胜','掉落','战利品','完成任务','任务完成','副本开启','副本开放','正式开放','首通'];
+  const fabricatedStatPattern = /(?:战力|伤害|暴击|攻击力|防御力|血量|魔力|经验|概率|掉率|效率|加成|属性)[^\d%]{0,4}(\d+(?:[.\-]\d+)?%?)|(\d+(?:\.\d+)?%)/g;
   for (const clause of clauses) {
     if (aeuCommunityIntentClause(clause)) continue;
-    if ((clause.match(/\d+(?:[.\-]\d+)?/g) || []).some(number => !numbers.has(number))) return true;
+    // 只拦虚构的数值机制/战力/百分比宣告，不再因日常人数、时间、铜币等普通阿拉伯数字误杀整帖。
+    for (const match of clause.matchAll(fabricatedStatPattern)) {
+      const rawNum = (match[1] || match[2] || '').replace(/%$/, '');
+      if (rawNum && !numbers.has(rawNum)) return true;
+    }
     if (outcomes.some(word => clause.includes(word) && !basis.includes(word))) return true;
-    if (discussionOnly && /已经|刚刚|成功|完成了|获得了|领取了|宣布|颁布|占领|击败|升级|政变|开战/.test(clause)) return true;
-    if (discussionOnly && /(?:我|我们|本队|本公会)[^，,。！？!?；;]{0,18}(?:昨天|今天|刚才|发现|看见|听见|买了|卖了|去了|拿到|得到)/.test(clause)) return true;
+    if (discussionOnly && /政变|开战|占领|全服首通|首杀|击杀(?:了)?(?:领主|首领|BOSS|魔王|巨龙)/i.test(clause)) return true;
   }
   return false;
 }
@@ -14245,8 +14328,7 @@ function groundForumResult(result, payload) {
     const sources = sourcesFor(post);
     if (!discussionOnly(sources)) return true;
     const writing = `${text(post.标题)}；${text(post.内容)}`;
-    if (!/[？?]|想|打算|计划|求助|有没有|能否|建议|讨论|觉得|喜欢|聊聊|怎么|如何|组队/.test(writing)
-      || !unifiedDiscussionSafe(writing, sources)) return false;
+    if (!unifiedDiscussionSafe(writing, sources)) return false;
     post.形式 = '讨论'; post.关联事件ID = ''; post.可信度 = '玩家观点／交流意向';
     if (!['chat','guide','party','journal'].includes(post.板块)) post.板块 = 'chat';
     post.评论 = safeArray(post.评论).filter(comment => text(comment.发布者) !== protagonist && unifiedDiscussionSafe(comment.内容, sources));
@@ -14374,6 +14456,9 @@ async function unifiedRequestCommunity(root, payload, clock, records, stat) {
       解析方式: '公开材料本地编排', 错误: `社区API失败，使用已有公开材料保底：${text(error?.message || error)}` }, true);
     recordWorkflowStep(root, '独立社区生成', '成功', 'AI失败，使用公开材料保底，没有额外API请求');
   }
+  root.工作流.阶段结果 ||= {};
+  root.工作流.阶段结果.模块调用 ||= {};
+  root.工作流.阶段结果.模块结果 ||= {};
   root.工作流.阶段结果.模块调用.community = bundle;
   root.工作流.阶段结果.模块结果.community = bundle.community;
   saveRoot(root);
@@ -14509,32 +14594,65 @@ async function runModuleCalls(root, snapshot, lore, environmentLore, clock, rece
   }
 
   function callBundleContentError(value, modules, root, legacy = false) {
-    if (Object.keys(value).some(key => !modules.includes(key))) return '返回了不属于本次调用的模块；独立内容不得重复推演';
+    // 温和裁剪非预期模块或多余备注字段，不因模型附带无害额外键就整包打回重 Roll。
+    for (const key of Object.keys(safeObject(value))) {
+      if (!modules.includes(key) && key !== '正文反馈') delete value[key];
+    }
     for (const id of modules) {
       const result = safeObject(value[id]), schema = callModuleSchema(id, legacy);
-      if (Object.keys(result).some(key => !Object.hasOwn(schema.properties, key))) return id + '返回了本模块不负责的内容';
+      if (value[id] && typeof value[id] === 'object') {
+        for (const key of Object.keys(result)) {
+          if (!Object.hasOwn(schema.properties, key)) delete result[key];
+        }
+      }
       if (id === 'community' || id === 'world') continue;
       const limit = id === 'actors' ? actorAnalysisLimit(root) : id === 'npc' ? root.调度.重点NPC上限 : id === 'players' ? root.调度.重点玩家上限 : 8;
+      const kinds = id === 'actors' ? ACTOR_KINDS : id === 'events' ? ['事件'] : id === 'npc' ? ['NPC'] : id === 'players' ? ['玩家'] : ['阵营','势力','公会', ...(legacy ? ['事件'] : [])];
+      if (id === 'actors') {
+        for (const k of ['NPC行动', '玩家行动', '生物行动']) {
+          if (Array.isArray(result[k])) {
+            result[k] = result[k].filter(item => actorAttention(root, item?.类型, item?.名称) !== '暂不追踪');
+          }
+        }
+      }
+      const trimActions = (keys, max) => {
+        let left = Math.max(0, max);
+        for (const k of keys) {
+          if (!Array.isArray(result[k])) continue;
+          if (result[k].length > left) result[k] = result[k].slice(0, left);
+          left -= result[k].length;
+        }
+      };
+      if (id === 'actors') trimActions(['NPC行动', '玩家行动', '生物行动'], limit);
+      else if (id === 'npc') trimActions(['NPC行动'], limit);
+      else if (id === 'players') trimActions(['玩家行动'], limit);
+      else if (id === 'organizations') trimActions(['阵营势力行动', '公会行动'], limit);
+
       const actions = id === 'actors' ? [...safeArray(result.NPC行动), ...safeArray(result.玩家行动), ...safeArray(result.生物行动)]
         : id === 'events' ? [] : id === 'npc' ? safeArray(result.NPC行动) : id === 'players' ? safeArray(result.玩家行动)
         : [...safeArray(result.阵营势力行动), ...safeArray(result.公会行动)];
-      if (actions.length > limit) return id + '人物或组织数量超过设置上限，不应凑满或全员运行';
-      const selected = new Map(safeArray(result.调度说明).map(item => [text(item.类型) + ':' + text(item.名称), text(item.选择理由)]));
-      const kinds = id === 'actors' ? ACTOR_KINDS : id === 'events' ? ['事件'] : id === 'npc' ? ['NPC'] : id === 'players' ? ['玩家'] : ['阵营','势力','公会', ...(legacy ? ['事件'] : [])];
-      if (safeArray(result.调度说明).some(item => !kinds.includes(item.类型))) return id + '筛选了本模块不负责的对象';
-      if (id === 'actors' && selected.size > limit) return '人物筛选总数超过共同预算（含NPC、玩家、生物）';
-      if (id === 'actors' && actions.some(item => actorAttention(root, item.类型, item.名称) === '暂不追踪')) return '人物模块推进了游玩者设为暂不追踪的对象';
-      if (actions.some(item => !selected.get(text(item.类型) + ':' + text(item.名称)))) return id + '行动对象缺少先行筛选理由';
-      const eventActions = id === 'events' || legacy && id === 'organizations' ? safeArray(result.事件变化).map(item => ({ 类型: '事件', 名称: item.名称 || item.事件ID })) : [];
-      const handled = new Set([...actions, ...eventActions, ...safeArray(result.未行动对象)].map(item => text(item.类型) + ':' + text(item.名称)));
-      const unhandled = [...selected.keys()].filter(key => !handled.has(key));
-      if (unhandled.length) return id + '已选对象缺少行动或未行动理由：' + unhandled.join('、') + '；同一类型和姓名必须对应行动或未行动对象，不可改名或漏类型';
-      if (['npc','players','actors'].includes(id)) {
-        const clock = worldClock(getMvuStatData());
-        const pinned = (id === 'actors' ? ACTOR_KINDS : [id === 'npc' ? 'NPC' : '玩家'])
-          .flatMap(kind => pinnedFocusSelection(root, kind, clock, protagonistIdentity(getMvuStatData())));
-        if (pinned.some(item => !handled.has(item.类型 + ':' + item.名称))) return id + '遗漏了到期重点关注对象；应行动或明确本次不行动的理由';
+      // 自动规整调度说明与未行动对象，避免仅仅漏抄同步名单就废掉整轮已生成的优质剧情。
+      const rawSchedule = safeArray(result.调度说明).filter(item => kinds.includes(text(item?.类型)) && text(item?.名称));
+      const scheduleMap = new Map(rawSchedule.map(item => [text(item.类型) + ':' + text(item.名称), item]));
+      for (const act of actions) {
+        const k = text(act?.类型) + ':' + text(act?.名称);
+        if (text(act?.名称) && kinds.includes(text(act?.类型)) && !scheduleMap.has(k)) {
+          scheduleMap.set(k, { 类型: text(act.类型), 名称: text(act.名称), 选择理由: text(act.行动原因 || act.本轮行动).slice(0, 60) || '本轮自主推进' });
+        }
       }
+      const eventActions = id === 'events' || legacy && id === 'organizations' ? safeArray(result.事件变化).map(item => ({ 类型: '事件', 名称: item.名称 || item.事件ID })) : [];
+      const handled = new Set([...actions, ...eventActions, ...safeArray(result.未行动对象)].map(item => text(item?.类型) + ':' + text(item?.名称)));
+      const idleList = safeArray(result.未行动对象).slice();
+      for (const [k, item] of scheduleMap.entries()) {
+        if (!handled.has(k)) {
+          idleList.push({ 类型: item.类型, 名称: item.名称, 理由: '本轮暂未产生明确行动' });
+          handled.add(k);
+        }
+      }
+      if (Array.isArray(result.调度说明) || scheduleMap.size) {
+        result.调度说明 = [...scheduleMap.values()].slice(0, Math.max(limit, actions.length));
+      }
+      if (idleList.length) result.未行动对象 = idleList;
     }
     return '';
   }
@@ -14817,10 +14935,19 @@ async function runModuleCalls(root, snapshot, lore, environmentLore, clock, rece
   function groundedInRecentProse(fact, recentStory) {
     const normalize=value=>text(value).replace(/[\s\p{P}\p{S}]/gu,'');
     const claim=normalize(fact);
-    // Exact contiguous quotations only. A shared four-character name is not proof
-    // that the rest of a claim happened in prose. User messages never ground facts.
-    return claim.length>=8 && safeArray(recentStory).filter(row=>row?.角色==='assistant')
-      .some(row=>normalize(unifiedStoryText(row.内容)).includes(claim));
+    if(claim.length<6)return false;
+    const assistantTexts=safeArray(recentStory).filter(row=>row?.角色==='assistant').map(row=>normalize(unifiedStoryText(row.内容))).filter(Boolean);
+    if(!assistantTexts.length)return false;
+    if(assistantTexts.some(body=>body.includes(claim)))return true;
+    // 允许模型对正文做轻度归纳（如人称/标点调整）：至少 3 字以上的连续实词片段命中率 >= 65% 即认可，但绝不采纳 user 发言或无根据编造。
+    const grams=[];
+    for(let i=0;i<=claim.length-3;i+=2)grams.push(claim.slice(i,i+3));
+    if(grams.length<3)return false;
+    return assistantTexts.some(body=>{
+      let hit=0;
+      for(const g of grams)if(body.includes(g))hit++;
+      return hit/grams.length>=0.65;
+    });
   }
   function sameNarrativePlace(left, right) {
     const normalize=value=>text(value).replace(/[\s\p{P}\p{S}]/gu,'');
@@ -15022,67 +15149,220 @@ async function runModuleCalls(root, snapshot, lore, environmentLore, clock, rece
     return '';
   }
 
+  function mvuStartEvent() {
+    for (const host of [globalThis, window.parent, window.top]) {
+      try { if (host?.Mvu?.events?.VARIABLE_UPDATE_STARTED) return host.Mvu.events.VARIABLE_UPDATE_STARTED; } catch { /* 跨窗口 */ }
+    }
+    return '';
+  }
+
+  function isMvuBusy() {
+    for (const host of [globalThis, window.parent, window.top]) {
+      try { if (host?.Mvu?.isDuringExtraAnalysis?.()) return true; } catch { /* 跨窗口 */ }
+    }
+    try { if (globalThis.__AEU_MVU_REPAIR__?.status?.().busy) return true; } catch { /* ignore */ }
+    return false;
+  }
+
+  function isNarrativeGeneration(type, options, dryRun) {
+    if (dryRun || options?.quiet_prompt) return false;
+    const kind = text(type).toLowerCase();
+    if (kind === 'quiet' || kind === 'impersonate') return false;
+    return true;
+  }
+
+  function latestAssistantSnapshot() {
+    const messages = storyMessages();
+    for (let i = messages.length - 1; i >= 0; i--) {
+      const msg = messages[i];
+      if (!msg || msg.is_user || msg.is_system) continue;
+      const raw = text(msg.mes || msg.message);
+      const story = anchorMessageText(raw);
+      return { id: i, raw, story, storyHash: stableId(story), rawHash: stableId(raw) };
+    }
+    return null;
+  }
+
+  function statDataStamp() {
+    try { return stableId(JSON.stringify(getMvuStatData())); } catch { return ''; }
+  }
+
   function bindMvuCompletion() {
+    if (typeof eventOn !== 'function') return;
+    const startName = mvuStartEvent();
+    if (startName && startName !== mvuStartListenerName) {
+      eventHandles.push(eventOn(startName, () => {
+        if (!pendingNarrative) return;
+        pendingNarrative.mvuStarted = true;
+      }));
+      mvuStartListenerName = startName;
+    }
     const name = mvuCompletionEvent();
-    if (!name || name === mvuListenerName || typeof eventOn !== 'function') return;
+    if (!name || name === mvuListenerName) return;
     eventHandles.push(eventOn(name, () => {
-      if (!pendingNarrative || running) return;
+      if (!pendingNarrative) return;
       pendingNarrative.mvuSeen = true;
-      scheduleNarrativeSettlement();
+      if (pendingNarrative.finished) scheduleNarrativeSettlement();
     }));
     mvuListenerName = name;
   }
 
   function prepareNarrativeGeneration(context) {
-    if (running || context.quiet || context.dryRun || !['normal','regenerate','swipe'].includes(context.type)) return;
+    if (!isNarrativeGeneration(context?.type, { quiet_prompt: context?.quiet }, context?.dryRun)) return;
     bindMvuCompletion();
     const root = synchronizeStoryBranch();
-    if (root.连续存档.冲突) return;
-    rememberCheckpoint(root); saveRoot(root);
-    const messages = storyMessages();
-    if (['regenerate','swipe'].includes(context.type) && messages.length && !messages.at(-1).is_user) {
-      const anchors = storyAnchors();
-      const reverted = reconcileStoryBranch(root, anchors.slice(0, -1));
-      if (reverted.changed) {
-        insertOrAssignVariables({ AEposts: reverted.posts }, CHAT_SCOPE);
-        syncForumPostsFromVariables(reverted.posts);
+    const baseline = latestAssistantSnapshot();
+    const beforeStatStamp = statDataStamp();
+    if (!root.连续存档.冲突 && !running) {
+      rememberCheckpoint(root);
+      saveRoot(root);
+      const messages = storyMessages();
+      const kind = text(context?.type).toLowerCase();
+      if (['regenerate', 'swipe'].includes(kind) && messages.length && !messages.at(-1).is_user) {
+        const anchors = storyAnchors(messages);
+        const prefixAnchors = anchors.slice(0, -1);
+        const reverted = reconcileStoryBranch(root, prefixAnchors);
+        if (reverted.changed) {
+          insertOrAssignVariables({ AEposts: reverted.posts }, CHAT_SCOPE);
+          syncForumPostsFromVariables(reverted.posts);
+          saveRoot(reverted.root);
+        } else if (reverted.blocked && prefixAnchors.length) {
+          // 缺少 N-1 快照时（例如刚打开聊天就对最后一条重生成/滑卡），不制造分支冲突锁死系统：
+          // 旧第 N 条已存入快照，临时将当前锚对齐到前 N-1 公共前缀，等新回复生成后平滑接续。
+          root.连续存档.冲突 = false;
+          root.连续存档.当前锚 = serializeAnchor(prefixAnchors.at(-1), prefixAnchors);
+          root.连续存档.状态 = `重生成／切换最后一条回复：旧回复快照已保留，等待新回复完成`;
+          saveRoot(root);
+        } else {
+          saveRoot(reverted.root);
+        }
       }
-      saveRoot(reverted.root);
     }
-    pendingNarrative = { revision: ++narrativeRevision, chatKey: currentViewerChatKey(), finished: false,
-      mvuSeen: false, waits: 0, type: context.type, stableKey: '' };
+    pendingNarrative = {
+      revision: ++narrativeRevision,
+      chatKey: currentViewerChatKey(),
+      finished: false,
+      startedAt: Date.now(),
+      finishedAt: 0,
+      mvuStarted: false,
+      mvuSeen: false,
+      waits: 0,
+      type: text(context?.type) || 'normal',
+      baseline,
+      beforeStatStamp,
+      warnedSlow: false,
+      messageId: undefined,
+    };
     try { injected?.(); } catch { /* 清除另一条分支的注入 */ }
     injected = null;
     // 重刷的提示只读取刚恢复的基底，不在生成前把旧正文重新认领。
     refreshNarrativeInjection(true);
   }
 
-  function scheduleNarrativeSettlement() {
+  function ensurePendingForCompletedTurn(messageId) {
+    if (pendingNarrative && pendingNarrative.chatKey === currentViewerChatKey()) return pendingNarrative;
+    const latest = latestAssistantSnapshot();
+    if (!latest || (!latest.story && !latest.raw)) return null;
+    const turnKey = `${currentViewerChatKey()}|${latest.id}|${latest.storyHash}`;
+    if (turnKey === lastSettledTurnKey) return null;
+    bindMvuCompletion();
+    pendingNarrative = {
+      revision: ++narrativeRevision,
+      chatKey: currentViewerChatKey(),
+      finished: true,
+      startedAt: Date.now(),
+      finishedAt: Date.now(),
+      mvuStarted: false,
+      mvuSeen: false,
+      waits: 0,
+      type: 'normal',
+      baseline: null,
+      beforeStatStamp: statDataStamp(),
+      warnedSlow: false,
+      messageId: Number.isInteger(messageId) ? messageId : latest.id,
+    };
+    return pendingNarrative;
+  }
+
+  function scheduleNarrativeSettlement(delay = 250) {
     if (narrativeTimer) clearTimeout(narrativeTimer);
     if (!pendingNarrative?.finished) return;
     narrativeTimer = setTimeout(() => {
       narrativeTimer = null;
       const pending = pendingNarrative;
       if (!pending || pending.revision !== narrativeRevision || pending.chatKey !== currentViewerChatKey()) return;
-      const hasMvu = !!mvuCompletionEvent();
-      const key = currentStoryKey();
-      if ((hasMvu && !pending.mvuSeen) || (!hasMvu && pending.stableKey !== key)) {
-        pending.stableKey = key;
-        if (++pending.waits < 12) scheduleNarrativeSettlement();
-        else toastr?.warning?.('[世界] 正文已生成，但正式变量尚未确认更新完成；后台没有推进，完成后会继续。');
+      const now = Date.now();
+      const elapsed = now - (pending.finishedAt || pending.startedAt || now);
+      // 1. 先确认本轮确实落盘了新的有效 AI 回复；空回或只有用户消息不计轮、不残留锁。
+      const latest = latestAssistantSnapshot();
+      const hasNewReply = !!latest && !!(latest.story || latest.raw) && (
+        !pending.baseline
+        || latest.id !== pending.baseline.id
+        || latest.storyHash !== pending.baseline.storyHash
+        || latest.rawHash !== pending.baseline.rawHash
+      );
+      if (!hasNewReply) {
+        if (elapsed < 2500) { scheduleNarrativeSettlement(250); return; }
+        pendingNarrative = null;
+        renderPanel();
         return;
       }
+      // 2. 若上一轮后台推演尚在进行，等待它结束后再结算本轮，不直接丢弃。
+      if (running || isRunning()) {
+        if (elapsed < 60000) { scheduleNarrativeSettlement(1500); return; }
+        pendingNarrative = null;
+        renderPanel();
+        return;
+      }
+      // 3. 智能等待 MVU：真正处理中耐心等（最长 90s），无变量块 1.5s 放行，异常未发事件 8s 自动释放，绝不永久死锁。
+      const hasMvu = !!mvuCompletionEvent();
+      const mvuBusy = isMvuBusy();
+      const statChanged = pending.beforeStatStamp && statDataStamp() !== pending.beforeStatStamp;
+      const hasVarTag = /<(?:UpdateVariable|JSONPatch)\b/i.test(latest.raw);
+      let mvuReady = !hasMvu
+        || pending.mvuSeen
+        || (statChanged && !mvuBusy);
+      if (!mvuReady) {
+        if (mvuBusy) {
+          if (elapsed < 90000) {
+            if (!pending.warnedSlow && elapsed >= 15000) {
+              pending.warnedSlow = true;
+              renderPanel();
+            }
+            scheduleNarrativeSettlement(500);
+            return;
+          }
+          toastr?.warning?.('[世界] 等待正式变量更新超时，已释放等待锁并按当前状态继续。');
+          mvuReady = true;
+        } else if (!pending.mvuStarted && !hasVarTag) {
+          if (elapsed < 1500) { scheduleNarrativeSettlement(300); return; }
+          mvuReady = true;
+        } else {
+          if (elapsed < 8000) { scheduleNarrativeSettlement(350); return; }
+          toastr?.info?.('[世界] 未收到正式变量结束信号，已按当前变量状态继续结算本轮。');
+          mvuReady = true;
+        }
+      }
+      if (!mvuReady) { scheduleNarrativeSettlement(350); return; }
+      const turnKey = `${pending.chatKey}|${latest.id}|${latest.storyHash}`;
       pendingNarrative = null;
+      if (turnKey === lastSettledTurnKey) { renderPanel(); return; }
+      lastSettledTurnKey = turnKey;
       const root = synchronizeStoryBranch();
-      if (root.连续存档.冲突) { renderPanel(); return; }
+      if (root.连续存档.冲突) {
+        root.调度.最近自动状态 = '暂停：正文分支待对齐（请在“正文分支与备份”一键保留档案并对齐）';
+        saveRoot(root);
+        renderPanel();
+        return;
+      }
       refreshNarrativeInjection();
-      incrementRoundAndMaybeRun();
+      incrementRoundAndMaybeRun(latest);
       renderPanel();
-    }, 250);
+    }, delay);
   }
 
   function storyMessages() {
-    try { return safeArray((window.parent?.SillyTavern || globalThis.SillyTavern)?.getContext?.().chat); }
+    try { return safeArray(getTavernContext()?.chat); }
     catch { return []; }
   }
 
@@ -15393,7 +15673,7 @@ async function runModuleCalls(root, snapshot, lore, environmentLore, clock, rece
 
   function recentChat(limit = 2) {
     try {
-      const chat = safeArray(SillyTavern.getContext().chat);
+      const chat = safeArray(getTavernContext()?.chat);
       return chat.slice(-limit).map((m, i) => ({
         序号: chat.length - Math.min(limit, chat.length) + i,
         角色: m.is_user ? 'user' : 'assistant',
@@ -15404,10 +15684,11 @@ async function runModuleCalls(root, snapshot, lore, environmentLore, clock, rece
 
   function currentStoryKey() {
     try {
-      const context = SillyTavern.getContext();
-      return stableId(JSON.stringify([SillyTavern.getCurrentChatId?.() || context.chatId || context.name2,
+      const host = getTavernHost();
+      const context = host?.getContext?.() || {};
+      return stableId(JSON.stringify([host?.getCurrentChatId?.() || context.chatId || context.name2,
         context.characterId, context.groupId,
-        safeArray(context.chat).length, safeArray(context.chat).slice(-2).map(item => item.mes || item.message),
+        safeArray(context.chat).length, safeArray(context.chat).slice(-2).map(item => anchorMessageText(item?.mes || item?.message)),
         worldClock(getMvuStatData()).label]));
     } catch { return ''; }
   }
@@ -18363,9 +18644,11 @@ return `\n组织视角与客观结果必须分开：每个实际行动的阵营�
     };
     next.待同步正式状态 = safeArray(result.建议正式更新).slice(0, 20);
     next.调度.上次处理消息 = messageId;
+    next.调度.上次处理消息指纹 = text(storyAnchors().at(-1)?.键);
     next.调度.上次世界时间 = clock.label;
     next.调度.上次世界小时 = clock.absoluteHours;
     next.调度.已累计轮数 = 0;
+    next.调度.最近自动状态 = `已在第 ${messageId + 1} 楼推进（${clock.label}）`;
     next.工作流.选中对象 = safeArray(result.调度说明).slice(0, 60);
     next.推演记录.push({
       消息ID: messageId, 世界时间: clock.label, 摘要: text(result.本轮摘要),
@@ -18702,10 +18985,8 @@ return `\n组织视角与客观结果必须分开：每个实际行动的阵营�
     const feedbackRequired=!!feedbackSchema&&recent.some(row=>row?.角色==='assistant'&&text(row.内容));
     const knownConstraints=new Set(safeArray(context.连续性核对?.已确认约束).map(text));
     const normalizeFeedback=feedback=>aeuNormalizeSharedFeedback(feedback,recent,knownConstraints,feedbackKey,stageResults);
-    const feedbackError=feedback=>{
-      if(!recent.length)return '';
-      for(const key of ['公开事实','后台约束'])for(const fact of safeArray(feedback[key]))if(!groundedInRecentProse(fact,recent))return '正文反馈.'+key+'无法从本轮assistant正文逐字核对：'+text(fact).slice(0,120)+'。请只逐字摘录已发生的assistant正文；已有约束只需遵守，不要重新回填。';
-      for(const item of safeArray(feedback.世界线回流))if(!safeArray(feedback.公开事实).includes(item.事实))return '世界线回流必须引用本轮已核对的正文事实';
+    const feedbackError=()=>{
+      // normalizeFeedback 已自动过滤掉无正文依据的单条反馈并写入反馈审核，不再因为一条改写措辞而整轮重 Roll。
       return '';
     };
     const session=moduleIds.length?C.createSession({schema,cache:stageResults.返回兼容缓存[cacheKey] ||= {},feedbackSchema,feedbackRequired,sharedFeedback,transform:sanitizePlayerTerm,
@@ -19010,18 +19291,42 @@ return `\n组织视角与客观结果必须分开：每个实际行动的阵营�
   return{...result,帖子:posts,旧帖互动:echoes};
 }
 
+  function canBypassPendingLock(channelLabel) {
+    if (!pendingNarrative) return true;
+    const doc = (window.parent || window).document;
+    const stopBtn = doc?.getElementById?.('mes_stop');
+    const stillGenerating = doc?.body?.dataset?.generating === 'true'
+      || !!(stopBtn && !stopBtn.hidden && stopBtn.getClientRects?.().length && (window.parent || window).getComputedStyle?.(stopBtn)?.display !== 'none');
+    if (stillGenerating) {
+      toastr?.warning?.(`[${channelLabel}] 正文还在生成中，请等回复写完后再试。`);
+      return false;
+    }
+    const now = Date.now();
+    const age = now - (pendingNarrative.finishedAt || pendingNarrative.startedAt || now);
+    // 玩家反馈：回复已写完后若仍显示“变量还在更新”，20秒内再点一次或已等待超8秒直接解除锁继续！
+    if ((lastPendingBypassPromptAt && now - lastPendingBypassPromptAt <= 20000) || age >= 8000) {
+      resetNarrativeSettlement();
+      lastPendingBypassPromptAt = 0;
+      return true;
+    }
+    lastPendingBypassPromptAt = now;
+    toastr?.warning?.(`[${channelLabel}] 正文变量仍在更新；若回复已写完，20 秒内再点一次即可直接继续。`);
+    return false;
+  }
+
   async function runWorld(force = false, resume = false) {
     if(resume && loadRoot().工作流.运行上下文?.仅生成社区)return generateCommunityPosts(true);
     if (running || isRunning()) return toastr?.info?.('[世界] 后台推演正在进行');
-    if (pendingNarrative) return toastr?.warning?.('[世界] 正文变量还在更新，请等待更新完成后再推进。');
+    if (pendingNarrative && !canBypassPendingLock('世界')) return;
     if (!unifiedCanCall(loadRoot())) return force || resume ? toastr?.info?.('[世界] 后台推演已暂停或所有内容已停用；可在控制台重新启用。') : undefined;
     const stat = getMvuStatData();
     let root = synchronizeStoryBranch();
-    if (root.连续存档.冲突) return toastr?.warning?.('[世界] 缺少当前正文的恢复基底；请在控制台查看“正文分支与备份”。');
+    if (root.连续存档.冲突) return toastr?.warning?.('[世界] 当前正文与已保存分支差异较大；请在控制台“正文分支与备份”点击“沿用现有后台继续（不清空）”。');
     root = seedFromFormalState(root, stat);
     const clock = worldClock(stat);
-    const chat = safeArray(SillyTavern?.getContext?.().chat);
+    const chat = safeArray(getTavernContext()?.chat);
     const messageId = Math.max(0, chat.length - 1);
+    const currentAnchorKey = text(storyAnchors(chat).at(-1)?.键);
     const resuming = resume && root.工作流.状态 === '失败' && !!root.工作流.运行上下文;
     if (resuming && safeArray(root.调度.停用推演模块).length) {
       const oldPlan=root.工作流.运行上下文.调用计划;
@@ -19035,7 +19340,7 @@ return `\n组织视角与客观结果必须分开：每个实际行动的阵营�
       return;
     }
     if (!resuming && !shouldRun(root, clock, force)) return;
-    if (!force && root.调度.上次处理消息 === messageId) return;
+    if (!force && root.调度.上次处理消息 === messageId && (!text(root.调度.上次处理消息指纹) || text(root.调度.上次处理消息指纹) === currentAnchorKey)) return;
     if (!resuming) rememberCheckpoint(root);
     running = true;
     try { activeRun=await runGuard.claim(currentViewerChatKey(),`run-${Date.now()}-${Math.random().toString(36).slice(2)}`,root.工作流);activeRun.storyKey=currentStoryKey(); }
@@ -19456,15 +19761,18 @@ return `\n组织视角与客观结果必须分开：每个实际行动的阵营�
 
   async function generateCommunityPosts(resume=false) {
     if(running || isRunning())return toastr?.info?.('[社区] 请先等待当前推演结束。');
-    if(pendingNarrative)return toastr?.warning?.('[社区] 请等待正文变量更新完成。');
+    if(pendingNarrative && !canBypassPendingLock('社区'))return;
     let root=synchronizeStoryBranch();
-    if(root.连续存档.冲突)return toastr?.warning?.('[社区] 请先解决正文分支冲突。');
+    if(root.连续存档.冲突)return toastr?.warning?.('[社区] 当前正文与已保存分支差异较大；请在控制台“正文分支与备份”点击“沿用现有后台继续（不清空）”。');
     if(safeArray(root.调度.停用推演模块).includes('community'))return toastr?.info?.('[社区] 社区模块已停用，请先在控制台启用。');
-    const stat=getMvuStatData(),clock=worldClock(stat),messageId=Math.max(0,safeArray(SillyTavern.getContext().chat).length-1);
+    const stat=getMvuStatData(),clock=worldClock(stat),messageId=Math.max(0,safeArray(getTavernContext()?.chat).length-1);
     const saved=root.工作流;
-    const resuming=resume && saved.状态==='失败' && saved.运行上下文?.仅生成社区;
-    if(!resuming && saved.状态==='失败' && saved.运行上下文)return toastr?.warning?.('[社区] 上一轮推演尚未处理，请先续跑或开始新推演，避免覆盖恢复记录。');
-    if(resuming && saved.运行上下文.正文指纹!==currentStoryKey())return toastr?.warning?.('[社区] 正文已改变，请开始新推演。');
+    // 上一次就是单独生成社区且正文没变时，直接接力续跑；若是世界推演曾失败，不再拦死社区生成，直接清理旧失败态放行。
+    const canResumeCommunity = saved.状态==='失败' && saved.运行上下文?.仅生成社区 && saved.运行上下文?.正文指纹===currentStoryKey();
+    const resuming = (resume || canResumeCommunity) && canResumeCommunity;
+    if(resume && !resuming && saved.运行上下文?.正文指纹 && saved.运行上下文.正文指纹!==currentStoryKey()) {
+      toastr?.info?.('[社区] 正文已更新，将为你重新生成本轮社区帖子。');
+    }
     running=true;
     try{activeRun=await runGuard.claim(currentViewerChatKey(),`community-${Date.now()}-${Math.random().toString(36).slice(2)}`,saved);activeRun.storyKey=currentStoryKey();}
     catch(error){running=false;toastr?.warning?.(error.message);return;}
@@ -19491,12 +19799,35 @@ return `\n组织视角与客观结果必须分开：每个实际行动的阵营�
     finally{runGuard.release(activeRun);activeRun=null;running=false;renderPanel();}
   }
 
-  function incrementRoundAndMaybeRun() {
+  function incrementRoundAndMaybeRun(latestReply = null) {
     const root = loadRoot();
     root.调度.已累计轮数 = (Number(root.调度.已累计轮数) || 0) + 1;
-    saveRoot(root);
     const clock = worldClock(getMvuStatData());
-    if (shouldRun(root, clock, false)) setTimeout(() => runWorld(false), 250);
+    const s = root.调度;
+    const due = shouldRun(root, clock, false);
+    if (!unifiedCanCall(root)) {
+      s.最近自动状态 = s.暂停全部推演 ? '未触发：已勾选“暂停全部推演”' : '未触发：所有推演模块均已停用';
+    } else if (s.模式 === '手动') {
+      s.最近自动状态 = `手动模式（已累计 ${s.已累计轮数} 轮，不自动推进）`;
+    } else if (due) {
+      s.最近自动状态 = `已满足自动推进条件（${s.模式 === '按轮数' ? `${s.已累计轮数}/${Math.max(1, Number(s.间隔轮数) || 1)} 轮` : '已达设定游戏天数'}），正在启动…`;
+    } else if (s.模式 === '按轮数') {
+      const target = Math.max(1, Number(s.间隔轮数) || 1);
+      s.最近自动状态 = `按轮数计数：${s.已累计轮数} / ${target} 轮（再过 ${Math.max(0, target - s.已累计轮数)} 轮自动推进）`;
+    } else if (s.模式 === '按游戏时间') {
+      const targetHours = Math.max(1, Number(s.间隔游戏天数) || 1) * 24;
+      const elapsedHours = s.上次世界小时 == null ? targetHours : Math.max(0, Math.round((clock.absoluteHours - Number(s.上次世界小时)) * 10) / 10);
+      s.最近自动状态 = `按游戏天数：距上次推进 ${elapsedHours} / ${targetHours} 游戏小时（第 ${(latestReply?.id ?? 0) + 1} 楼）`;
+    }
+    saveRoot(root);
+    if (due) {
+      setTimeout(() => {
+        Promise.resolve(runWorld(false)).catch(error => {
+          console.warn('[艾尔德兰世界] 自动推进失败', error);
+          toastr?.warning?.('[世界] 自动推进失败：' + text(error?.message || error).slice(0, 160));
+        });
+      }, 250);
+    }
   }
 
   function journalDate(label) {
@@ -19983,7 +20314,7 @@ return `\n组织视角与客观结果必须分开：每个实际行动的阵营�
     const actors = Object.values(root.长期档案.人物).slice(-8).reverse();
     const history = root.长期档案.世界纪事.slice(-6).reverse();
     return `<details class="aew-runtime-settings"><summary><b>更新节奏与调用上限</b><span>本次已调用 ${Number(stats.总数) || 0} / ${root.调度.单轮调用上限 || '不限'} 次</span></summary><p>自动推进按上方选定的轮数或天数触发；下面是各模块在一次推进中是否到期的独立判断，不会额外自动发起调用。已有明确行动时间的玩家可提前响应。0小时表示每次推进都检查。</p><div class="aew-runtime-fields">${cadence('data-aew-cadence-env','世界条件 · 间隔游戏小时','环境间隔小时',1,168)}${cadence('data-aew-cadence-player','普通玩家 · 间隔游戏小时','玩家间隔小时',0,72)}${cadence('data-aew-cadence-community','社区更新 · 间隔游戏小时','社区间隔小时',0,72)}${cadence('data-aew-budget','单次推进 · 最多 API 调用（0不限）','单轮调用上限',0,null)}${cadence('data-aew-checkpoints','保留正文基底 · 数量','分支快照数',2,8)}</div><p>本次原始生成（含重Roll）${Number(stats.原始) || 0} 次，格式修复 ${Number(stats.修复) || 0} 次；两者都计入上限。默认20，可自行调高，0表示不限；取消限制不代表自动无限重试。到顶保留完成阶段，可提高后续跑。世界态势整理、档案与分支恢复不调用 AI。</p></details>
-      <details class="aew-runtime-settings" ${continuity.冲突 ? 'open' : ''}><summary><b>正文分支与备份</b><span>${continuity.快照.length} 个基底${continuity.冲突 ? ' · 等待处理' : ''}</span></summary><p role="status">${escapeHtml(continuity.状态)}</p><p>重新生成或切换消息时，只恢复与当前正文前缀匹配的后台和社区，不回写正文或 stat_data。MVU 更新未完成时先等待；没有匹配基底就暂停，不猜测另一条剧情。</p>${continuity.容量提醒 ? `<p class="aew-error-title">${escapeHtml(continuity.容量提醒)}</p>` : ''}<div class="aew-runtime-actions"><button data-aew-export-backup>导出后台与社区备份</button>${continuity.冲突 ? '<button data-aew-new-baseline>以当前正文建立空白基底</button>' : ''}${pendingNarrative ? '<button data-aew-settle-narrative>重新检查正式变量是否就绪</button>' : ''}</div><small>备份包含后台与社区内容，不含 API 密钥。基底数量有限，较早分支需依靠导出备份保存。</small></details>
+      <details class="aew-runtime-settings" ${continuity.冲突 ? 'open' : ''}><summary><b>正文分支与备份</b><span>${continuity.快照.length} 个基底${continuity.冲突 ? ' · 等待处理' : ''}</span></summary><p role="status">${escapeHtml(continuity.状态)}</p><p>重新生成或切换消息时，只依据正文剧情本身匹配基底（忽略变量块和思考块修订），不回写正文或 stat_data。若大幅删楼后超出快照范围，可点击下方按钮沿用现有后台继续。</p>${continuity.容量提醒 ? `<p class="aew-error-title">${escapeHtml(continuity.容量提醒)}</p>` : ''}<div class="aew-runtime-actions"><button data-aew-export-backup>导出后台与社区备份</button>${continuity.冲突 ? '<button data-aew-realign-baseline>沿用现有后台继续（不清空）</button><button data-aew-new-baseline>清空并建立空白基底</button>' : ''}${pendingNarrative ? '<button data-aew-settle-narrative>重新检查正式变量是否就绪</button>' : ''}</div><small>备份包含后台与社区内容，不含 API 密钥。基底数量有限，较早分支需依靠导出备份保存。</small></details>
       <details class="aew-runtime-settings"><summary><b>长期档案</b><span>${Object.keys(root.长期档案.人物).length} 份休眠侧写 · ${root.长期档案.世界纪事.length} 条旧纪事</span></summary><p>退出重点追踪的人物只保存已发生的生活与记忆，不假装仍在实时模拟；再次有行动理由时可唤醒。这里不是全服名单，也不会自动把社区昵称变成高等级玩家。</p>${actors.map(actor => `<article><b>${escapeHtml(actor.类型)} · ${escapeHtml(actor.名称)}</b><small>${escapeHtml(actor.归档世界时间 || actor.最后发言世界时间 || '')}</small><p>${escapeHtml(actor.长期目标 || actor.当前目标 || actor.说明)}</p>${safeArray(actor.生活纪要).slice(-2).map(step => `<p>${escapeHtml(step.世界时间)}：${escapeHtml(step.结果)}</p>`).join('')}</article>`).join('') || '<p>目前没有退出重点追踪的侧写。</p>'}<h4>旧世界纪事</h4>${history.map(record => `<article><b>${escapeHtml(record.对象)} · ${escapeHtml(record.世界时间)}</b><p>${escapeHtml(record.内容)}</p></article>`).join('') || '<p>较早的记录会在积累后进入档案。</p>'}<small>此处展示最近8份侧写、6条旧纪事。容量上限：160份侧写、160条旧纪事；重点世界线的依据优先保留在活跃记录中，完整长期历史请定期导出。</small></details>`;
   }
 
@@ -19999,6 +20330,23 @@ return `\n组织视角与客观结果必须分开：每个实际行动的阵营�
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
+  function realignCurrentBaseline() {
+    if (running || pendingNarrative) return toastr?.warning?.('请等待当前运行结束。');
+    const root = loadRoot();
+    const posts = readScope(CHAT_SCOPE).AEposts;
+    const anchors = storyAnchors();
+    const current = anchors.at(-1);
+    if (root.连续存档.当前锚 && !root.连续存档.冲突) rememberCheckpoint(root, root.连续存档.当前锚, posts, anchors);
+    root.连续存档.冲突 = false;
+    root.连续存档.当前锚 = serializeAnchor(current, anchors);
+    rememberCheckpoint(root, current, posts, anchors);
+    root.连续存档.状态 = `已保留全部世界档案与社区帖子，并重新对齐到当前第 ${current.消息数} 条正文基底`;
+    saveRoot(root);
+    refreshNarrativeInjection();
+    renderPanel();
+    toastr?.success?.('[世界] 已保留当前世界与社区，并重新对齐到当前正文基底。');
+  }
+
   function establishEmptyBaseline() {
     if (running || pendingNarrative) return toastr?.warning?.('请等待当前运行结束。');
     const old = loadRoot();
@@ -20006,7 +20354,7 @@ return `\n组织视角与客观结果必须分开：每个实际行动的阵营�
     if (!(window.parent || window).confirm('这会清空当前后台与新版社区，从当前正文重新积累。旧分支保存在有限的快照里，建议先导出备份。不会改正文、正式变量或原Z论坛。继续吗？')) return;
     rememberCheckpoint(old, old.连续存档.当前锚);
     const root = defaultRoot();
-    for (const key of SCHEDULE_SETTINGS) root.调度[key] = clone(old.调度[key]);
+    for (const key of SCHEDULE_SETTINGS) if (old.调度[key] !== undefined) root.调度[key] = clone(old.调度[key]);
     root.连续存档 = { ...old.连续存档, 当前锚: null, 冲突: false };
     insertOrAssignVariables({ AEposts: {} }, CHAT_SCOPE); syncForumPostsFromVariables({});
     rememberCheckpoint(root, storyAnchors().at(-1), {});
@@ -20119,6 +20467,13 @@ function callPlanHtml(root, override) {
   }
 
   function scheduleSettingsHtml(root) {
+    const s = root.调度;
+    const statusText = text(s.最近自动状态) || (
+      s.暂停全部推演 ? '当前已暂停全部推演，自动推进不会触发'
+        : s.模式 === '手动' ? '当前为手动模式，仅在点击“推进世界”时运行'
+          : s.模式 === '按轮数' ? `按轮数计数：${Number(s.已累计轮数) || 0} / ${Math.max(1, Number(s.间隔轮数) || 1)} 轮`
+            : `按游戏天数：每 ${Math.max(1, Number(s.间隔游戏天数) || 1)} 天推进一次`
+    );
     return '<div class="aew-settings-heading"><div><small>更新时机</small><h3>什么时候推进？</h3></div><p>手动点击或自动到期时，执行上面的调用计划。</p></div>'
       + '<div class="aew-toolbar"><label>自动推进<select data-aew-mode>'
       + ['手动','按轮数','按游戏时间'].map(mode => '<option value="' + mode + '" ' + (root.调度.模式 === mode ? 'selected' : '')
@@ -20126,7 +20481,8 @@ function callPlanHtml(root, override) {
       + '</select></label><label class="aew-number" data-aew-schedule="rounds" ' + (root.调度.模式 !== '按轮数' ? 'hidden' : '')
       + '>每隔多少轮<input data-aew-round type="number" min="1" max="99" value="' + (Number(root.调度.间隔轮数) || 2)
       + '"></label><label class="aew-number" data-aew-schedule="days" ' + (root.调度.模式 !== '按游戏时间' ? 'hidden' : '')
-      + '>每隔多少游戏天<input data-aew-day type="number" min="1" max="365" value="' + (Number(root.调度.间隔游戏天数) || 1) + '"></label></div>';
+      + '>每隔多少游戏天<input data-aew-day type="number" min="1" max="365" value="' + (Number(root.调度.间隔游戏天数) || 1) + '"></label></div>'
+      + '<p class="aew-call-boundary" data-aew-auto-status>自动推进状态：' + escapeHtml(statusText) + '</p>';
   }
 
   function panelHtml(root) {
@@ -20688,8 +21044,9 @@ style.textContent += `
 
   function currentViewerChatKey() {
     try {
-      const context = SillyTavern.getContext();
-      return stableId(JSON.stringify([SillyTavern.getCurrentChatId?.() || context.chatId || context.name2,
+      const host = getTavernHost();
+      const context = host?.getContext?.() || {};
+      return stableId(JSON.stringify([host?.getCurrentChatId?.() || context.chatId || context.name2,
         context.characterId, context.groupId]));
     } catch { return ''; }
   }
@@ -20734,9 +21091,14 @@ style.textContent += `
     ]));
     const draft = communityDrafts.get(selectedCommunityPost);
     const scrollTop = panel.querySelector('.aew-body')?.scrollTop || 0;
+    const outerContentEl = panel.closest('.aeu-content');
+    const outerScrollTop = outerContentEl?.scrollTop || 0;
+    const dossierSelectTop = panel.querySelector('.aew-dossier-select')?.scrollTop || 0;
+    const dossierFocusTop = panel.querySelector('.aew-dossier-focus')?.scrollTop || 0;
     const focusSettingsState = panel.dataset.aewViewerChat === chatKey ? Object.fromEntries(
       [...panel.querySelectorAll('[data-aew-focus-settings]')].map(detail => [detail.dataset.aewFocusSettings, detail.open])) : {};
-    const budgetSettingsOpen = panel.dataset.aewViewerChat === chatKey && panel.querySelector('.aew-runtime-settings')?.open;
+    const runtimeOpenStates = panel.dataset.aewViewerChat === chatKey
+      ? [...panel.querySelectorAll('.aew-runtime-settings')].map(detail => detail.open) : [];
     const focusedKind = doc.activeElement?.dataset?.aewFocusLimit;
     const focusedActorLimit = doc.activeElement?.hasAttribute?.('data-aew-actor-limit');
     const focusedApiBudget = doc.activeElement?.hasAttribute?.('data-aew-budget');
@@ -20756,17 +21118,28 @@ style.textContent += `
     panel.querySelectorAll('[data-aew-focus-settings]').forEach(detail => {
       if (Object.hasOwn(focusSettingsState, detail.dataset.aewFocusSettings)) detail.open = focusSettingsState[detail.dataset.aewFocusSettings];
     });
-    if (budgetSettingsOpen && panel.querySelector('.aew-runtime-settings')) panel.querySelector('.aew-runtime-settings').open = true;
+    if (runtimeOpenStates.length) {
+      panel.querySelectorAll('.aew-runtime-settings').forEach((detail, idx) => {
+        if (runtimeOpenStates[idx]) detail.open = true;
+      });
+    }
     if (focusedKind && Object.hasOwn(focusSettingsState, focusedKind)) {
       panel.querySelector(`[data-aew-focus-limit="${focusedKind}"]`)?.focus({ preventScroll: true });
     }
     if (focusedActorLimit) panel.querySelector('[data-aew-actor-limit]')?.focus({ preventScroll: true });
     if (focusedApiBudget) panel.querySelector('[data-aew-budget]')?.focus({ preventScroll: true });
-    if (panel.querySelector('.aew-body')) panel.querySelector('.aew-body').scrollTop = scrollTop;
     for (const [group, subtab] of Object.entries(activeSubtabs)) {
       if (subtab) panel.querySelector(`[data-aew-subgroup="${group}"] [data-aew-subtab="${subtab}"]`)?.click();
     }
+    const restoreScrolls = () => {
+      if (panel.querySelector('.aew-body')) panel.querySelector('.aew-body').scrollTop = scrollTop;
+      if (outerContentEl) outerContentEl.scrollTop = outerScrollTop;
+      if (panel.querySelector('.aew-dossier-select')) panel.querySelector('.aew-dossier-select').scrollTop = dossierSelectTop;
+      if (panel.querySelector('.aew-dossier-focus')) panel.querySelector('.aew-dossier-focus').scrollTop = dossierFocusTop;
+    };
+    restoreScrolls();
     requestAnimationFrame(() => {
+      restoreScrolls();
       const wrapper = panel.closest('[script_id="aew-forum"]');
       if (wrapper) wrapper.style.setProperty('--aew-shell-height', `${panel.querySelector('.aew-head')?.offsetHeight + panel.querySelector('.aew-tabs')?.offsetHeight || 120}px`);
     });
@@ -20907,12 +21280,14 @@ style.textContent += `
     }));
     panel.querySelector('[data-aew-save-connection]')?.addEventListener('click', () => globalThis.__AEU_CONNECTION__.save(panel));
     panel.querySelector('[data-aew-export-backup]')?.addEventListener('click', exportWorldBackup);
+    panel.querySelector('[data-aew-realign-baseline]')?.addEventListener('click', realignCurrentBaseline);
     panel.querySelector('[data-aew-new-baseline]')?.addEventListener('click', establishEmptyBaseline);
     panel.querySelector('[data-aew-settle-narrative]')?.addEventListener('click', () => {
       if (!pendingNarrative) return;
-      // 仅重试等待，不把“点击检查”冒充 MVU 已完成事件。
+      pendingNarrative.finished = true;
+      pendingNarrative.mvuSeen = !isMvuBusy();
       pendingNarrative.waits = 0;
-      scheduleNarrativeSettlement();
+      scheduleNarrativeSettlement(50);
     });
     panel.querySelectorAll('[data-aew-related-journal]').forEach(button => button.addEventListener('click', () => {
       const root = loadRoot(), record = root.世界变化记录.filter(item => item.对象 === button.dataset.aewRelatedJournal).at(-1);
@@ -21010,6 +21385,7 @@ style.textContent += `
     const saveSchedule = () => {
       const root = loadRoot();
       root.调度.模式 = panel.querySelector('[data-aew-mode]')?.value || '手动';
+      if (root.调度.模式 !== '手动') root.调度.启用 = true;
       root.调度.暂停全部推演 = !!panel.querySelector('[data-aeu-pause]')?.checked;
       root.调度.停用推演模块 = [...panel.querySelectorAll('[data-aeu-enabled]')].filter(field=>!field.checked).map(field=>field.dataset.aeuEnabled);
       root.调度.隐藏页面 = [...panel.querySelectorAll('[data-aeu-visible]')].filter(field=>!field.checked).map(field=>field.dataset.aeuVisible);
@@ -21044,6 +21420,16 @@ style.textContent += `
         };
       });
       saveRoot(root);
+      const statusNode = panel.querySelector('[data-aew-auto-status]');
+      if (statusNode) {
+        const s = root.调度;
+        statusNode.textContent = '自动推进状态：' + (
+          s.暂停全部推演 ? '当前已暂停全部推演，自动推进不会触发'
+            : s.模式 === '手动' ? '当前为手动模式，仅在点击“推进世界”时运行'
+              : s.模式 === '按轮数' ? `按轮数计数：${Number(s.已累计轮数) || 0} / ${Math.max(1, Number(s.间隔轮数) || 1)} 轮`
+                : `按游戏天数：每 ${Math.max(1, Number(s.间隔游戏天数) || 1)} 天推进一次`
+        );
+      }
     };
     const refreshUnifiedCallPlan = () => {
       const root = loadRoot(), holder = panel.querySelector('.aew-call-planner');
@@ -21170,9 +21556,6 @@ style.textContent += `
       ensureForumSections();
       const bootStoryKey = currentStoryKey();
       const seeded = seedFromFormalState(synchronizeStoryBranch(), getMvuStatData());
-      await refreshWorldRoster(seeded);
-      if (currentStoryKey() === bootStoryKey) saveRoot(seeded, bootStoryKey);
-      refreshNarrativeInjection();
       const doc = (window.parent || window).document;
       ensureCss(doc);
       observer = new MutationObserver(attachWorldButton);
@@ -21180,21 +21563,51 @@ style.textContent += `
       attachTimer = setInterval(attachWorldButton, 800);
       attachWorldButton();
 
+      const initialReply = latestAssistantSnapshot();
+      if (initialReply) lastSettledTurnKey = `${currentViewerChatKey()}|${initialReply.id}|${initialReply.storyHash}`;
       eventHandles.push(eventOn(tavern_events.GENERATION_STARTED, (type, options, dryRun) => {
-        const context = { type, quiet: !!options?.quiet_prompt, dryRun: !!dryRun };
-        generationQueue.push(context);
-        if (generationQueue.length > 12) generationQueue.shift();
-        prepareNarrativeGeneration(context);
+        if (!isNarrativeGeneration(type, options, dryRun)) return;
+        prepareNarrativeGeneration({ type: text(type) || 'normal', quiet: false, dryRun: false });
       }));
-      eventHandles.push(eventOn(tavern_events.GENERATION_ENDED, () => {
-        const ctx = generationQueue.shift();
-        if (running || !ctx || ctx.quiet || ctx.dryRun || !['normal', 'regenerate', 'swipe'].includes(ctx.type)) return;
-        if (!pendingNarrative) return;
-        pendingNarrative.finished = true;
+      if (tavern_events.GENERATION_STOPPED) {
+        eventHandles.push(eventOn(tavern_events.GENERATION_STOPPED, () => {
+          resetNarrativeSettlement();
+          renderPanel();
+        }));
+      }
+      eventHandles.push(eventOn(tavern_events.GENERATION_ENDED, (messageId) => {
+        if (!pendingNarrative) {
+          const latest = latestAssistantSnapshot();
+          if (!latest || latest.id <= 0) return;
+        }
+        const pending = ensurePendingForCompletedTurn(messageId);
+        if (!pending) return;
+        pending.finished = true;
+        pending.finishedAt = Date.now();
+        if (Number.isInteger(messageId)) pending.messageId = messageId;
         scheduleNarrativeSettlement();
       }));
+      if (tavern_events.MESSAGE_RECEIVED) {
+        eventHandles.push(eventOn(tavern_events.MESSAGE_RECEIVED, (messageId, receiveType) => {
+          if (text(receiveType).toLowerCase() === 'first_message') return;
+          if (Number.isInteger(messageId) && messageId <= 0) return;
+          if (pendingNarrative && !pendingNarrative.finished) {
+            pendingNarrative.finished = true;
+            pendingNarrative.finishedAt = Date.now();
+            if (Number.isInteger(messageId)) pendingNarrative.messageId = messageId;
+            scheduleNarrativeSettlement();
+            return;
+          }
+          const latest = latestAssistantSnapshot();
+          if (!latest || latest.id <= 0) return;
+          const pending = ensurePendingForCompletedTurn(messageId);
+          if (pending) scheduleNarrativeSettlement(400);
+        }));
+      }
       eventHandles.push(eventOn(tavern_events.CHAT_CHANGED, () => {
         resetNarrativeSettlement();
+        const currentReply = latestAssistantSnapshot();
+        lastSettledTurnKey = currentReply ? `${currentViewerChatKey()}|${currentReply.id}|${currentReply.storyHash}` : '';
         resetViewerState();
         generationQueue = [];
         renderPanel();
@@ -21226,6 +21639,14 @@ style.textContent += `
           synchronizeStoryBranch(); refreshNarrativeInjection(); renderPanel();
         }));
       }
+      // 先确保所有事件监听与 UI 挂载完成，再异步刷新世界书索引，避免世界书读取失败导致自动推进失灵。
+      try {
+        await refreshWorldRoster(seeded);
+        if (currentStoryKey() === bootStoryKey) saveRoot(seeded, bootStoryKey);
+      } catch (loreError) {
+        if (loreError?.code !== 'AEW_STALE_RUN') console.warn('[艾尔德兰世界] 启动时世界书索引刷新失败（不影响自动推进）', loreError);
+      }
+      refreshNarrativeInjection();
       console.log(`[艾尔德兰世界] 后台 V${ENGINE_VERSION} 已启动`);
     } catch (error) {
       console.error('[艾尔德兰世界] 启动失败', error);
@@ -21265,6 +21686,8 @@ style.textContent += `
     runGuard.cancel(activeRun);runGuard.release(activeRun);
     resetNarrativeSettlement();
     mvuListenerName = '';
+    mvuStartListenerName = '';
+    lastSettledTurnKey = '';
     try { observer?.disconnect(); } catch { /* ignore */ }
     if (attachTimer) clearInterval(attachTimer);
     if (globalThis.__AEW_FORUM_NAV_LISTENER__) {
@@ -22686,7 +23109,6 @@ globalThis.__AEU_ATMOSPHERE__ = new URL('../assets/atmosphere.webp',import.meta.
         stage.querySelector('.aeu-hero-caption').textContent = name;
         portraitButton.textContent = source ? '查看／更换立绘' : '上传立绘';
         portraitButton.setAttribute('aria-label',portraitButton.textContent);
-        if(!prior||prior.source!==source)content.scrollTop=0;
         stageSources.set(stage,{source,name});
       }
       applyPortraitState(stage,content,portraitActions.querySelector('[data-aeu-portrait-visibility]'));
@@ -23199,17 +23621,29 @@ globalThis.__AEU_MUSIC_ASSET_BASE__ = "https://raw.githubusercontent.com/xgdddl/
   function vars(){try{return getVariables({type:'chat'})||{};}catch{return {};}}
   function settings(){const s=vars().AEUmvuRepairSettings||{};return {mode:['auto','audit'].includes(s.mode)?s.mode:'manual'};}
   async function setMode(mode){if(busy)throw Error('请求进行中，请稍后切换');mode=['auto','audit'].includes(mode)?mode:'manual';await insertOrAssignVariables({AEUmvuRepairSettings:{...vars().AEUmvuRepairSettings,mode}},{type:'chat'});round=null;session=null;errorText='';notice=mode==='audit'?'每轮变量核对已开启：仅后续完成回合请求1次，对照正文核对后直接写回；不追扫历史。':mode==='auto'?'报错自动修复已开启：正常回合0次，变量报错时请求1次并直接写回；不追扫历史。':'手动模式：点“修复本轮变量”请求1次；校验通过直接写回。';render();}
-  function context({optional=false}={}){
+  function context({optional=false,latestOnly=false}={}){
     const t=SillyTavern.getContext(),chat=SillyTavern.getCurrentChatId?.()??t.chatId;
     if(chat===null||chat===undefined||chat==='')throw Error('无法确认聊天，修复已停止');
-    const message=getChatMessages(-1)[0],swipe=getChatMessages(-1,{include_swipes:true})[0];
+    let message=getChatMessages(-1)[0],swipe=getChatMessages(-1,{include_swipes:true})[0];
+    // 手动定位时若最新一楼恰好是用户消息（如刚中止生成），自动回溯最近 6 楼找到最近一条非空 AI 回复，不再生硬报错。
+    if(!latestOnly && (!message || message.role!=='assistant' || typeof message.message!=='string' || !message.message.trim())){
+      try{
+        const lastId=typeof getLastMessageId==='function'?Number(getLastMessageId()):Number(message?.message_id);
+        if(Number.isInteger(lastId)&&lastId>=0){
+          const start=Math.max(0,lastId-6);
+          const recent=getChatMessages(start+'-'+lastId,{include_swipes:true})||[];
+          const found=recent.slice().reverse().find(m=>m&&m.role==='assistant'&&typeof m.message==='string'&&m.message.trim());
+          if(found){message=found;swipe=found;}
+        }
+      }catch{}
+    }
     if(!message||message.role!=='assistant'){
       if(optional)return null;
-      throw Error('最新一层不是AI回复，请等正文生成结束');
+      throw Error('当前聊天还没有可用的AI回复，请等正文生成结束');
     }
     if(typeof message.message!=='string'||!message.message.trim()){
       if(optional)return null;
-      throw Error('最新AI回复为空，尚无可修复的变量内容');
+      throw Error('最近一条AI回复为空，尚无可修复的变量内容');
     }
     return {key:JSON.stringify([t.characterId,t.groupId,chat,message.message_id,swipe?.swipe_id??0]),id:message.message_id,message,owner:JSON.stringify([t.characterId,t.groupId]),chatKey:JSON.stringify([t.characterId,t.groupId,chat])};
   }
@@ -23438,7 +23872,7 @@ globalThis.__AEU_MUSIC_ASSET_BASE__ = "https://raw.githubusercontent.com/xgdddl/
     const pending=round;if(!pending?.ended||pending.chat!==chatKey())return;
     try{
       if(pending.requested)return;
-      const ctx=context({optional:true});
+      const ctx=context({optional:true,latestOnly:true});
       if(!ctx||(pending.baseline?.key===ctx.key&&pending.baseline.stamp===C.stamp(ctx.message.message))){waitForReply(pending);return;}
       if(pending.message!==undefined&&ctx.id!==pending.message)return;
       const mode=settings().mode;
@@ -24049,8 +24483,8 @@ globalThis.__AEU_MUSIC_ASSET_BASE__ = "https://raw.githubusercontent.com/xgdddl/
     shell.querySelector('[data-aeu-back]').addEventListener('click',()=>doc.querySelector('.aew-world-panel [data-aew-lineage-link]')?.click());
     shell.addEventListener('click',event=> {
       if(routing)return;
-      // A new dossier starts at its heading, without resetting the native object-list scroll.
-      if(event.target.closest('[data-aew-select-name]')){shell.querySelector('.aew-body').scrollTop=0;return;}
+      // A new dossier starts at its heading ONLY on real user click, never on synthetic repaint clicks.
+      if(event.target.closest('[data-aew-select-name]')){if(event.isTrusted){const body=shell.querySelector('.aew-body');if(body)body.scrollTop=0;}return;}
       if(event.target.closest('[data-aeu-open-guilds]')){
         select('organizations','organizations');shell.querySelector('[data-aew-subgroup="organizations"] [data-aew-subtab="guilds"]')?.click();refreshContext(shell.querySelector('.aew-world-panel'));return;
       }
@@ -24100,7 +24534,7 @@ globalThis.__AEU_MUSIC_ASSET_BASE__ = "https://raw.githubusercontent.com/xgdddl/
 })();
 
 
-globalThis.__AEU_RELEASE_VERSION__ = '1.3.29';
+globalThis.__AEU_RELEASE_VERSION__ = '1.3.30';
 
 /* Accepted phone presentation; no game-state or model-call changes. */
 /* Phone navigation edition. All destinations call the existing native buttons.
@@ -24906,7 +25340,7 @@ globalThis.FourthWorkshopCSS="/* Aelderan workshop — engraved metal, warm read
   let text=visible(raw),title='',date='';const options=[];
   text=text.replace(/<options\b[^>]*>([\s\S]*?)(?:<\/options\s*>|$)/gi,(_,body)=>{for(const m of body.matchAll(/<option\b[^>]*>([\s\S]*?)<\/option\s*>/gi))options.push(m[1].trim());return '';});
   text=text.replace(/<story\b[^>]*>([\s\S]*?)(?:<\/story\s*>|$)/gi,(_,s)=>{title=s.trim().replace(/^剧情\s*[-—：:]\s*/,'');return '';}).replace(/<time\b[^>]*>([\s\S]*?)(?:<\/time\s*>|$)/gi,(_,s)=>{date=s.trim();return '';});
-  text=text.replace(/<\/?(?:content|now_plot)\b[^>]*>/gi,'');
+  text=text.replace(/<\/?(?:content|now_plot|game|response|output|story_body)\b[^>]*>/gi,'');
   const blocks=[];
   const prose=s=>{for(const p of s.trim().split(/\n\s*\n/).filter(Boolean)){const value=p.trim();if(/^[-*_]{3,}$/.test(value))blocks.push({kind:'divider',text:''});else blocks.push({kind:'prose',text:value});}};
   const tags=/<(ui-combat|background|summary|details|htmlcontent|htm1fenge|scene|dialogue|event|sound|note|omen|thought)\b([^>]*)>([\s\S]*?)(?:<\/\1\s*>|$)/gi;
@@ -24936,7 +25370,16 @@ globalThis.FourthWorkshopCSS="/* Aelderan workshop — engraved metal, warm read
  function snapshot(raw={}){
   const s=record(raw),p=record(s.主角面板),loc=record(p.当前位置),region=record(loc.大区域),world=record(s.世界数据),time=record(world.世界时间),tasks=record(record(s.任务日志).接收任务);
   const resource=key=>{const r=record(p[key]),n=value(r.当前),max=value(r.最大);return{current:typeof n==='number'?n:null,max:typeof max==='number'?max:null,percent:typeof n==='number'&&typeof max==='number'&&max>0?Math.max(0,Math.min(100,n/max*100)):0};};
-  return {name:value(p.姓名)||'',level:value(p.等级),race:value(p.种族)||'',profession:value(p.战斗职业)||'',hp:resource('HP'),mp:resource('MP'),location:[value(loc.地理板块),value(region.名称)].filter(Boolean).join(' · '),place:value(loc.小区域)||'',region:value(region.名称)||'',time:typeof value(world.世界时间)==='string'?value(world.世界时间):Object.entries(time).filter(([k])=>/纪元|年|月|日|时间/.test(k)).map(([k,v])=>String(value(v))+k).join(' '),attributes:Object.fromEntries(Object.entries(record(p.属性)).map(([k,v])=>[k,value(v)])),tasks:Object.entries(tasks).filter(([name])=>name!=='无').slice(0,4).map(([name,t])=>({name,status:value(record(t).状态)||''}))};
+  const formatTime=()=>{
+    if(typeof value(world.世界时间)==='string')return value(world.世界时间);
+    const era=value(time.当前纪元)||'',yr=value(time.年份),dy=value(time.天数),clk=value(time.时钟)||value(time.时间)||'';
+    const datePart=yr!=null&&yr!==''?`${yr}年${dy!=null&&dy!==''?dy+'日':''}`:(dy!=null&&dy!==''?`${dy}日`:'');
+    const clean=[era,datePart,clk].filter(Boolean).join(' · ');
+    if(clean)return clean;
+    return Object.entries(time).filter(([k])=>!/^\$/.test(k)).map(([,v])=>String(value(v)||'')).filter(Boolean).join(' · ');
+  };
+  const taskEntries=Object.entries(tasks).filter(([name,t])=>name&&!['无','接受任务','接收任务','$meta'].includes(name)&&t&&typeof value(t)==='object');
+  return {name:value(p.姓名)||'',level:value(p.等级),race:value(p.种族)||'',profession:value(p.战斗职业)||'',hp:resource('HP'),mp:resource('MP'),location:[value(loc.地理板块),value(region.名称)].filter(Boolean).join(' · '),place:value(loc.小区域)||'',region:value(region.名称)||'',time:formatTime(),attributes:Object.fromEntries(Object.entries(record(p.属性)).map(([k,v])=>[k,value(v)])),tasks:taskEntries.slice(0,4).map(([name,t])=>({name,status:value(record(t).状态)||''}))};
  }
  const api={esc,visible,combat,parse,markdown,formula,combatHTML,snapshot};
  if(typeof module==='object'&&module.exports)module.exports=api;else globalThis.__AEU_READER_CORE__=api;
@@ -25031,7 +25474,8 @@ globalThis.FourthWorkshopCSS="/* Aelderan workshop — engraved metal, warm read
   html=html.replace(marker,()=> 'var UIText = '+json(raw)+';');
   html=html.replace(/\x3cscript\b[^>]*src=["'][^"']*(?:jquery|lodash)[^"']*["'][^>]*><\/script>/gi,'');
   html=html.replace(/root\.getBoundingClientRect\(\)\.height,\s*document\.body\.scrollHeight,\s*document\.documentElement\.scrollHeight/,'root.getBoundingClientRect().height');
-  const bridge='\x3cscript>var __airShared=parent.__AEU_IMMERSIVE_READER__.shared;var _=__airShared.lodash;var jQuery=__airShared.jQuery;function $(selector,context){return jQuery(selector,context||document)}Object.assign($,jQuery);<\/script>';
+  const combatFixCss='<style>html,body{background:transparent!important;overflow-x:hidden!important;}*{box-sizing:border-box;}.dice-layer-box,.dice-layer-top,.dice-layer-bottom,.fate-header,.combat-header,.fate-row,.combat-row{flex-wrap:wrap!important;gap:6px 10px!important;max-width:100%!important;min-width:0!important;}.dice-layer-top{display:flex!important;align-items:center!important;line-height:1.55!important;word-break:break-word!important;}.dice-layer-bottom{align-items:center!important;}.dice-layer-top span,.dice-layer-bottom>*{max-width:100%!important;white-space:normal!important;overflow-wrap:anywhere!important;}</style>';
+  const bridge='\x3cscript>var __airShared=parent.__AEU_IMMERSIVE_READER__.shared;var _=__airShared.lodash;var jQuery=__airShared.jQuery;function $(selector,context){return jQuery(selector,context||document)}Object.assign($,jQuery);<\/script>'+combatFixCss;
   return html.replace(/<head[^>]*>/i,match=>match+bridge);
  }
  function opening(template,canSubmit){
@@ -25531,7 +25975,74 @@ function createReaderSceneTheme(host, root, app) {
  function applyPrefs(save=false){if(!app)return;app.style.setProperty('--air-reading-size',prefs.size+'px');app.dataset.ambience=String(prefs.ambience);app.dataset.motion=String(prefs.motion);syncSceneMotion();applyTypography();syncArchiveBackdrop();paintBackgroundChoices();for(const b of shadow.querySelectorAll('[data-air-size]'))b.setAttribute('aria-pressed',String(Number(b.dataset.airSize)===prefs.size));q('[data-air-ambience]').checked=prefs.ambience;q('[data-air-motion]').checked=prefs.motion;if(save){paintScene(stat);try{host.localStorage.setItem(preferenceKey(),JSON.stringify(prefs));}catch{}}}
  function build(){
   root=doc.createElement('section');root.id='aelderan-immersive-reader';root.setAttribute('role','region');root.setAttribute('aria-label','艾尔德兰沉浸阅读');root.hidden=true;shadow=root.attachShadow({mode:'open'});
-  const style=doc.createElement('style');style.textContent=css;shadow.append(style);
+  const style=doc.createElement('style');
+  const readerPolishCss=`
+/* Fourth Disaster V1.3.30 — Immersive Reader Gilded Obsidian Polish, Typography, Breathing Padding & Mobile */
+.air-app{--air-ui-sans:'PingFang SC','Noto Sans CJK SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;}
+.air-top{position:relative;backdrop-filter:blur(16px) saturate(1.16) !important;-webkit-backdrop-filter:blur(16px) saturate(1.16) !important;border-bottom:1px solid rgba(212,182,124,.28) !important;box-shadow:0 4px 20px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,240,204,.12) !important;padding-inline:18px !important;}
+.air-top::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,transparent,rgba(202,167,102,.72),rgba(236,210,152,.9),rgba(202,167,102,.72),transparent);pointer-events:none;}
+.air-left,.air-center,.air-right{border-radius:12px !important;border:1px solid rgba(212,182,124,.24) !important;backdrop-filter:blur(14px) saturate(1.1) !important;-webkit-backdrop-filter:blur(14px) saturate(1.1) !important;box-shadow:0 18px 46px rgba(2,6,11,.46),inset 0 1px 0 rgba(255,240,204,.10) !important;}
+.air-left{padding:14px 12px !important;}
+.air-right{padding:0 !important;overflow:hidden !important;}
+.air-inspector-header{padding:14px 16px 12px !important;}
+.air-overview{padding:12px 14px 18px !important;}
+.air-chapter{padding:18px 36px 14px !important;}
+.air-story{padding:20px 36px 32px !important;line-height:1.95 !important;letter-spacing:.02em;}
+.air-composer{padding:14px 28px 16px !important;}
+.air-hero-name strong{letter-spacing:.05em;}
+.air-portrait-frame{border-radius:999px 999px 12px 12px !important;border-color:rgba(218,188,130,.38) !important;box-shadow:0 10px 28px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,240,204,.16) !important;transition:border-color .2s ease,transform .2s ease !important;}
+.air-portrait-frame:hover{border-color:rgba(235,208,154,.68) !important;transform:translateY(-1px);}
+.air-meter{border-radius:999px !important;overflow:hidden !important;box-shadow:inset 0 2px 4px rgba(0,0,0,.45);}
+.air-meter>i{border-radius:999px !important;transition:width .35s cubic-bezier(.22,1,.36,1);}
+.air-game-menu button,.air-sidebar-foot button,.air-overview-entries button,.air-task{border-radius:8px !important;padding-inline:12px !important;transition:background-color .16s ease,border-color .16s ease,transform .16s ease !important;}
+.air-task{padding:10px 12px !important;}
+.air-overview-entries button{padding:10px 12px !important;}
+.air-game-menu button:hover,.air-overview-entries button:hover,.air-task:hover{background:rgba(218,188,130,.11) !important;border-color:rgba(226,198,140,.38) !important;}
+.air-top-actions button{border-radius:7px !important;transition:background-color .16s ease,border-color .16s ease,transform .16s ease !important;}
+.air-top-actions button:hover{transform:translateY(-1px);border-color:rgba(232,204,148,.58) !important;}
+.air-app .air-top .air-top-actions button.air-world-run{border-radius:7px !important;padding:6px 14px !important;background:linear-gradient(180deg,#d4ae66,#9d7a36) !important;color:#141a20 !important;border:1px solid rgba(235,208,154,.68) !important;font-weight:700 !important;letter-spacing:.05em;box-shadow:0 3px 14px rgba(157,122,56,.36),inset 0 1px 0 rgba(255,255,255,.36) !important;}
+.air-app .air-top .air-top-actions button.air-world-run:hover{filter:brightness(1.08);}
+.air-term-popover{border-radius:12px !important;padding:20px 22px !important;border:1px solid rgba(212,182,124,.45) !important;background:linear-gradient(155deg,rgba(24,37,43,.97),rgba(12,21,27,.98)) !important;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 20px 56px rgba(0,0,0,.64),inset 0 1px 0 rgba(255,238,200,.14) !important;overflow-y:auto !important;-webkit-overflow-scrolling:touch !important;touch-action:pan-y !important;overscroll-behavior:contain !important;}
+.air-term-popover .air-term-related>button{border-radius:999px !important;padding:5px 13px !important;border:1px solid rgba(212,182,124,.36) !important;background:rgba(212,182,124,.10) !important;transition:background-color .16s ease,border-color .16s ease,transform .16s ease;}
+.air-term-popover .air-term-related>button:hover{background:rgba(212,182,124,.22) !important;border-color:rgba(232,204,148,.65) !important;transform:translateY(-1px);}
+.air-term-popover header button{border-radius:8px;cursor:pointer;transition:background-color .16s ease;}
+.air-term-popover header button:hover{background:rgba(212,182,124,.14);}
+.air-combat-frame{border-radius:10px !important;overflow:hidden !important;background:transparent !important;}
+.air-check{margin:18px 0;padding:16px 18px;border-radius:10px;border:1px solid rgba(212,182,124,.34);background:linear-gradient(180deg,rgba(22,33,42,.88),rgba(14,22,29,.92));box-shadow:0 8px 24px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,238,200,.09);}
+.air-check>header{display:flex;align-items:center;gap:8px;padding-bottom:10px;margin-bottom:10px;border-bottom:1px solid rgba(212,182,124,.2);}
+.air-check>header h3{margin:0;font:600 15px/1.4 var(--air-title);color:#e6cfa0;letter-spacing:.04em;}
+.air-check-mark{color:#c9a664;font-size:13px;}
+.air-check-row{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:stretch;margin-top:8px;}
+.air-check-row>dl{margin:0;padding:8px 12px;min-width:112px;flex:1 1 130px;border-radius:7px;border:1px solid rgba(212,182,124,.18);background:rgba(255,248,230,.04);display:flex;flex-direction:column;gap:3px;}
+.air-check-row>dl.air-formula{flex:2 1 220px;}
+.air-check-row dt{font-size:11px;color:#b8ad96;letter-spacing:.04em;}
+.air-check-row dd{margin:0;font-size:13px;line-height:1.55;color:#f0eadb;word-break:break-word;}
+.air-roll{color:#e8c77b;font-weight:700;}
+.air-total{color:#fff4d4;font-weight:700;}
+.air-result-pass{color:#86d89c !important;font-weight:700;}
+.air-result-fail{color:#ef8e84 !important;font-weight:700;}
+.air-options>button{border-radius:9px !important;padding:11px 16px !important;transition:border-color .18s ease,background-color .18s ease,transform .18s ease,box-shadow .18s ease !important;}
+.air-options>button:hover{transform:translateY(-1px);border-color:rgba(226,198,140,.58) !important;box-shadow:0 6px 18px rgba(0,0,0,.28);}
+.air-input-row{border-radius:10px !important;padding:6px 10px !important;transition:border-color .18s ease,box-shadow .18s ease;}
+.air-input-row:focus-within{border-color:rgba(226,198,140,.62) !important;box-shadow:0 0 0 2px rgba(199,164,100,.22);}
+.air-app ::-webkit-scrollbar{width:6px;height:6px;}
+.air-app ::-webkit-scrollbar-track{background:transparent;}
+.air-app ::-webkit-scrollbar-thumb{background:rgba(214,185,127,.34);border-radius:999px;}
+.air-app ::-webkit-scrollbar-thumb:hover{background:rgba(226,198,140,.62);}
+@media (max-width:760px){
+  .air-top{padding-inline:12px !important;}
+  .air-center{border-radius:0 !important;border-inline:0 !important;}
+  .air-left{padding:14px 14px !important;border-radius:0 14px 14px 0 !important;}
+  .air-right{padding:0 !important;border-radius:0 !important;}
+  .air-inspector-header{padding:12px 14px 10px !important;}
+  .air-chapter{padding:14px 18px 12px !important;}
+  .air-story{padding:16px 18px 26px !important;line-height:1.9 !important;}
+  .air-composer{padding:10px 14px 12px !important;}
+  .air-term-popover{inset:auto 12px 72px !important;width:auto !important;max-width:none !important;max-height:56vh !important;padding:18px 20px !important;border-radius:14px !important;}
+  .air-app .air-top .air-top-actions button.air-world-run{padding:5px 10px !important;font-size:12px !important;}
+}
+`;
+  style.textContent=css+readerPolishCss;shadow.append(style);
   app=doc.createElement('div');app.className='air-app';app.dataset.archive='false';app.style.setProperty('--air-art','url("'+artwork+'")');
   const menuEntries=[['character:char','person','角色','身份与属性'],['character:gear','gear','装备','武装与行囊'],['character:skill','spark','技能','技艺与法术'],['actors','people','人物','相逢与同行'],['world','map','世界','城镇与见闻'],['quests','book','任务','委托与征程'],['organizations','flag','势力','阵营与归属'],['community','people','社区','玩家间的消息']];
   const menuMarkup=menuEntries.map(([page,glyph,label,sub],i)=>`<button data-air-archive="${page}" aria-pressed="false"><span class="air-menu-icon">${icon(glyph)}</span><span>${label}<small>${sub}</small></span><i>${String(i+1).padStart(2,'0')}</i></button>`).join('');
@@ -25599,15 +26110,16 @@ function createReaderSceneTheme(host, root, app) {
    if(b.hasAttribute('data-air-stop'))stop();
    if(b.hasAttribute('data-air-prologue'))openPrologue();
    if(b.hasAttribute('data-air-return')){if(hasAdventure())showStory();else close();}
-   if(b.hasAttribute('data-air-term'))showTerm(b);
-   if(b.hasAttribute('data-air-term-related-id'))showTerm(termAnchor,b.dataset.airTermRelatedId);
-   if(b.hasAttribute('data-air-term-close'))hideTerm(true);
-   if(!b.hasAttribute('data-air-term')&&!termPopover.contains(b))hideTerm();
+   const insidePopover=!!termPopover?.contains(b);
+   if(b.hasAttribute('data-air-term')){event.stopPropagation();showTerm(b);return;}
+   if(b.hasAttribute('data-air-term-related-id')){event.stopPropagation();showTerm(termAnchor||b,b.dataset.airTermRelatedId);if(termPopover)termPopover.scrollTop=0;return;}
+   if(b.hasAttribute('data-air-term-close')){event.stopPropagation();hideTerm(true);return;}
+   if(!insidePopover)hideTerm();
   });
   shadow.addEventListener('pointerdown',event=>{if(event.target.closest('[data-air-native-action=music]'))event.stopPropagation();});
-  shadow.addEventListener('pointerover',event=>{if(!host.matchMedia('(hover:hover) and (pointer:fine)').matches)return;const term=event.target.closest('[data-air-term]');if(term){host.clearTimeout(termHideTimer);showTerm(term);}else if(termPopover.contains(event.target))host.clearTimeout(termHideTimer);});
-  shadow.addEventListener('pointerout',event=>{if(event.target.closest('[data-air-term]')||termPopover.contains(event.target)){if(termPopover.contains(event.relatedTarget)||event.relatedTarget?.closest?.('[data-air-term]'))return;termHideTimer=host.setTimeout(hideTerm,180);}});
-  shadow.addEventListener('click',event=>{if(!event.target.closest('[data-air-term]')&&!termPopover.contains(event.target))hideTerm();});
+  shadow.addEventListener('pointerover',event=>{if(event.pointerType!=='mouse'||!host.matchMedia('(hover:hover) and (pointer:fine)').matches)return;const term=event.target.closest('[data-air-term]');if(term){host.clearTimeout(termHideTimer);showTerm(term);}else if(termPopover.contains(event.target))host.clearTimeout(termHideTimer);});
+  shadow.addEventListener('pointerout',event=>{if(event.pointerType!=='mouse'||!host.matchMedia('(hover:hover) and (pointer:fine)').matches)return;if(event.target.closest('[data-air-term]')||termPopover.contains(event.target)){if(termPopover.contains(event.relatedTarget)||event.relatedTarget?.closest?.('[data-air-term]'))return;termHideTimer=host.setTimeout(hideTerm,220);}});
+  shadow.addEventListener('click',event=>{if(!event.target.closest('[data-air-term],[data-air-term-related-id]')&&!termPopover.contains(event.target))hideTerm();});
   dialog.addEventListener('click',event=>{if(event.target===dialog){const r=dialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)closeDisplaySettings();}});
   q('[data-air-ambience]').addEventListener('change',event=>{prefs.ambience=event.target.checked;applyPrefs(true);});q('[data-air-motion]').addEventListener('change',event=>{prefs.motion=event.target.checked;applyPrefs(true);});
   q('[data-air-reading-background]').addEventListener('change',event=>{if(backgroundChoices.some(c=>c.key===event.target.value)){prefs.background=event.target.value;prefs.ambience=true;applyPrefs(true);}});
@@ -25923,7 +26435,154 @@ function createReaderSceneTheme(host, root, app) {
    await waitFor(()=>!!doc.getElementById('aelderan-unified-shell'),'统一面板未能完成启动');suite.components.panel=true;
    if(typeof host.__FOURTH_WORKSHOP__?.open!=='function')startWorkshop();
    await waitFor(()=>typeof host.__FOURTH_WORKSHOP__?.open==='function','创意工坊未能完成启动');suite.components.workshop=true;
-   if(cancelled)throw new Error('suite closed');startReader();suite.components.reader=true;suite.state='ready';return suite;
+   if(cancelled)throw new Error('suite closed');startReader();suite.components.reader=true;
+   doc.getElementById('aeu-polish-v1330-css')?.remove();
+   const polishStyle=doc.createElement('style');polishStyle.id='aeu-polish-v1330-css';
+   polishStyle.textContent=
+`/* Fourth Disaster V1.3.30 — Unified Typography, Breathing Padding, Dual Theme & Mobile Polish */
+#aelderan-unified-shell[data-theme]{--aeu-p-radius:11px;--aeu-p-radius-sm:7px;--aeu-p-gold:#c7a464;--aeu-p-gold-bright:#e5ca92;--aeu-p-gold-soft:rgba(199,164,100,.26);--aeu-p-ease:cubic-bezier(.22,1,.36,1);--aeu-p-display:'Aelderan Display','Aelderan Archive Display','Songti SC','Noto Serif SC','STKaiti','KaiTi',Georgia,serif;--aeu-p-ui:'PingFang SC','Noto Sans CJK SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;font-family:var(--aeu-p-ui);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;box-shadow:0 28px 72px rgba(3,7,13,.64),0 0 0 1px rgba(199,164,100,.38),inset 0 1px 0 rgba(255,244,214,.18) !important;}
+#aelderan-unified-shell[data-theme="light"]{--aeu-p-surface:rgba(248,243,233,.91);--aeu-p-surface-strong:rgba(251,247,239,.96);--aeu-p-surface-subtle:rgba(235,227,211,.86);--aeu-p-bar-bg:linear-gradient(180deg,rgba(251,247,238,.97),rgba(240,232,217,.95));--aeu-p-nav-bg:linear-gradient(180deg,rgba(243,237,224,.96),rgba(233,225,209,.94));--aeu-p-border:rgba(130,104,64,.30);--aeu-p-border-hi:rgba(168,128,62,.65);--aeu-p-inset:inset 0 1px 0 rgba(255,255,255,.80);--aeu-p-shadow:0 14px 36px rgba(34,26,15,.16),0 2px 8px rgba(34,26,15,.08);--aeu-p-shadow-sm:0 5px 16px rgba(34,26,15,.11);--aeu-p-hover:rgba(182,142,74,.15);--aeu-p-accent:#8d6628;--aeu-p-accent-bg:linear-gradient(180deg,#bd954e,#8f6a2b);--aeu-p-accent-ink:#fffaf0;--aeu-p-scroll:rgba(142,104,44,.42);}
+#aelderan-unified-shell[data-theme="dark"]{--aeu-p-surface:rgba(15,24,33,.88);--aeu-p-surface-strong:rgba(18,29,39,.94);--aeu-p-surface-subtle:rgba(25,39,52,.84);--aeu-p-bar-bg:linear-gradient(180deg,rgba(20,31,42,.97),rgba(12,20,28,.96));--aeu-p-nav-bg:linear-gradient(180deg,rgba(15,24,33,.96),rgba(10,17,25,.95));--aeu-p-border:rgba(210,180,124,.25);--aeu-p-border-hi:rgba(232,204,146,.60);--aeu-p-inset:inset 0 1px 0 rgba(255,238,200,.11);--aeu-p-shadow:0 18px 44px rgba(2,6,11,.56),0 2px 10px rgba(2,6,11,.38);--aeu-p-shadow-sm:0 6px 20px rgba(2,6,11,.38);--aeu-p-hover:rgba(218,188,130,.14);--aeu-p-accent:#e3c589;--aeu-p-accent-bg:linear-gradient(180deg,#d4ae66,#9d7a36);--aeu-p-accent-ink:#141a20;--aeu-p-scroll:rgba(214,185,127,.38);}
+
+/* Typography Hierarchy */
+#aelderan-unified-shell[data-theme] .aeu-title b,#aelderan-unified-shell[data-theme] .aew-menu-heading h2,#aelderan-unified-shell[data-theme] .aew-section-heading h1,#aelderan-unified-shell[data-theme] .aeu-mvu-repair h2,#aelderan-unified-shell[data-theme] .aeu-mvu-repair h3,#aelderan-unified-shell[data-theme] .aew-call-planner h3,#aelderan-unified-shell[data-theme] .aew-settings-heading h3{font-family:var(--aeu-p-display) !important;letter-spacing:.05em;}
+#aelderan-unified-shell[data-theme] #aelderan-content-area,#aelderan-unified-shell[data-theme] .aew-world-panel,#aelderan-unified-shell[data-theme] .aeu-mvu-repair{font-family:var(--aeu-p-ui) !important;line-height:1.68;}
+#aelderan-unified-shell[data-theme] #aelderan-content-area .a-tray.profile-card .a-summary{font-family:var(--aeu-p-ui) !important;font-size:15px !important;line-height:1.55 !important;letter-spacing:.015em;}
+#aelderan-unified-shell[data-theme] #aelderan-content-area .a-tray.profile-card .a-summary b,#aelderan-unified-shell[data-theme] #aelderan-content-area .a-tray.profile-card .a-summary strong{font-weight:600 !important;}
+
+/* Masthead & Navigation */
+#aelderan-unified-shell[data-theme] .aeu-masthead{position:relative;background:var(--aeu-p-bar-bg) !important;backdrop-filter:blur(16px) saturate(1.18);-webkit-backdrop-filter:blur(16px) saturate(1.18);border-bottom:1px solid var(--aeu-p-border) !important;box-shadow:var(--aeu-p-inset),0 4px 20px rgba(0,0,0,.16);}
+#aelderan-unified-shell[data-theme] .aeu-masthead::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,transparent,var(--aeu-p-gold),var(--aeu-p-gold-bright),var(--aeu-p-gold),transparent);opacity:.65;pointer-events:none;}
+#aelderan-unified-shell[data-theme] .aeu-seal{border-radius:999px !important;box-shadow:0 0 0 1px var(--aeu-p-border-hi),0 0 16px var(--aeu-p-gold-soft);}
+#aelderan-unified-shell[data-theme] .aeu-masthead > button{border-radius:var(--aeu-p-radius-sm) !important;transition:background-color .18s var(--aeu-p-ease),border-color .18s var(--aeu-p-ease),transform .18s var(--aeu-p-ease),box-shadow .18s var(--aeu-p-ease);}
+#aelderan-unified-shell[data-theme] .aeu-masthead > button:hover{border-color:var(--aeu-p-border-hi) !important;box-shadow:0 3px 12px rgba(0,0,0,.18),var(--aeu-p-inset);transform:translateY(-1px);}
+#aelderan-unified-shell[data-theme] .aeu-masthead > button:active{transform:translateY(0);}
+#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell[data-theme] .aeu-masthead [data-aeu-run]{background:var(--aeu-p-accent-bg) !important;color:var(--aeu-p-accent-ink) !important;border:1px solid var(--aeu-p-border-hi) !important;padding-inline:16px !important;font-weight:700 !important;letter-spacing:.06em;box-shadow:0 4px 16px rgba(142,104,44,.32),inset 0 1px 0 rgba(255,255,255,.36);}
+#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell[data-theme] .aeu-masthead [data-aeu-run]:hover{filter:brightness(1.08);box-shadow:0 6px 22px rgba(199,164,100,.42),inset 0 1px 0 rgba(255,255,255,.42);}
+#aelderan-unified-shell[data-theme] .aeu-game-nav{background:var(--aeu-p-nav-bg) !important;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--aeu-p-border) !important;}
+#aelderan-unified-shell[data-theme] .aeu-game-nav button{position:relative;border-radius:var(--aeu-p-radius-sm) var(--aeu-p-radius-sm) 0 0 !important;transition:background-color .18s var(--aeu-p-ease),color .18s var(--aeu-p-ease);}
+#aelderan-unified-shell[data-theme] .aeu-game-nav button:hover{background:var(--aeu-p-hover) !important;}
+#aelderan-unified-shell[data-theme] .aeu-game-nav button[aria-pressed="true"]{box-shadow:inset 0 -2px 0 var(--aeu-p-accent),inset 0 1px 0 var(--aeu-p-border) !important;}
+#aelderan-unified-shell[data-theme] [data-aeu-section-tabs]{backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--aeu-p-border) !important;}
+#aelderan-unified-shell[data-theme] [data-aeu-section-tabs] button{transition:color .16s ease,background-color .16s ease,border-color .16s ease;}
+#aelderan-unified-shell[data-theme] [data-aeu-section-tabs] button[aria-pressed="true"]{box-shadow:inset 0 -2px 0 var(--aeu-p-accent);font-weight:700;}
+
+/* Character Sheet, Record Books & Cards — Generous Breathing Padding (Zero Border-Hugging!) */
+#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell[data-theme] #aelderan-content-area .card-box{border-radius:var(--aeu-p-radius) !important;background:var(--aeu-p-surface) !important;backdrop-filter:blur(14px) saturate(1.12);-webkit-backdrop-filter:blur(14px) saturate(1.12);border:1px solid var(--aeu-p-border) !important;box-shadow:var(--aeu-p-shadow),var(--aeu-p-inset) !important;padding:22px 24px !important;box-sizing:border-box !important;}
+#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell[data-theme] #aelderan-content-area .card-box:has([data-aeu-record-book]){padding:18px 20px !important;}
+#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell[data-theme] #aelderan-content-area .profile-card{border-radius:var(--aeu-p-radius) !important;background:var(--aeu-p-surface-subtle) !important;border:1px solid var(--aeu-p-border) !important;box-shadow:var(--aeu-p-shadow-sm),var(--aeu-p-inset) !important;margin-bottom:10px !important;overflow:hidden !important;transition:border-color .18s var(--aeu-p-ease),box-shadow .18s var(--aeu-p-ease);}
+#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell[data-theme] #aelderan-content-area .profile-card:hover{border-color:var(--aeu-p-border-hi) !important;}
+#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell[data-theme] #aelderan-content-area .profile-card > .a-summary{padding:14px 20px !important;gap:12px !important;}
+#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell[data-theme] #aelderan-content-area .profile-card > .tray-content{padding:14px 20px 18px !important;line-height:1.72 !important;}
+#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell[data-theme] #aelderan-content-area .current-loc-box{border-radius:var(--aeu-p-radius-sm) !important;border:1px solid var(--aeu-p-border) !important;background:var(--aeu-p-surface-subtle) !important;padding:10px 14px !important;margin:12px 0 !important;line-height:1.6 !important;}
+#aelderan-unified-shell[data-theme] #aelderan-content-area .attr-grid{gap:12px !important;margin-top:12px !important;}
+#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell[data-theme] #aelderan-content-area .attr-grid > div{border-radius:var(--aeu-p-radius-sm) !important;border:1px solid var(--aeu-p-border) !important;background:var(--aeu-p-surface-subtle) !important;box-shadow:var(--aeu-p-inset),0 3px 10px rgba(0,0,0,.08);padding:16px 14px !important;transition:border-color .18s var(--aeu-p-ease),transform .18s var(--aeu-p-ease),box-shadow .18s var(--aeu-p-ease);}
+#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell[data-theme] #aelderan-content-area .attr-grid > div:hover{border-color:var(--aeu-p-border-hi) !important;transform:translateY(-2px);box-shadow:var(--aeu-p-shadow-sm),var(--aeu-p-inset);}
+#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell[data-theme] #aelderan-content-area .mmo-bar-container{border-radius:6px !important;overflow:hidden !important;box-shadow:inset 0 2px 5px rgba(0,0,0,.42),0 1px 0 rgba(255,255,255,.15) !important;border:1px solid var(--aeu-p-border) !important;}
+#aelderan-unified-shell[data-theme] #aelderan-content-area .mmo-bar-fill{border-radius:5px !important;box-shadow:inset 0 1px 0 rgba(255,255,255,.38) !important;transition:width .35s var(--aeu-p-ease);}
+#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell[data-theme] #aelderan-content-area .aeu-portrait-actions button{border-radius:var(--aeu-p-radius-sm) !important;border:1px solid var(--aeu-p-border) !important;background:var(--aeu-p-surface-subtle) !important;padding:8px 14px !important;transition:border-color .16s ease,background-color .16s ease,transform .16s ease;}
+#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell[data-theme] #aelderan-content-area .aeu-portrait-actions button:hover{border-color:var(--aeu-p-border-hi) !important;transform:translateY(-1px);}
+
+/* Community Forum — Generous Card Padding & Crisp Typography */
+#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell[data-theme] .aew-board-tabs{border-radius:var(--aeu-p-radius) !important;background:var(--aeu-p-surface) !important;backdrop-filter:blur(14px) saturate(1.1);-webkit-backdrop-filter:blur(14px) saturate(1.1);border:1px solid var(--aeu-p-border) !important;box-shadow:var(--aeu-p-shadow-sm),var(--aeu-p-inset) !important;padding:10px !important;}
+#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell[data-theme] .aew-board-tabs button{border-radius:var(--aeu-p-radius-sm) !important;padding:10px 14px !important;font-size:13.5px !important;line-height:1.45 !important;transition:background-color .16s var(--aeu-p-ease),color .16s var(--aeu-p-ease);}
+#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell[data-theme] .aew-board-tabs button:hover{background:var(--aeu-p-hover) !important;}
+#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell[data-theme] .aew-board-tabs button.active,#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell[data-theme] .aew-board-tabs button[aria-pressed="true"]{box-shadow:inset 3px 0 0 var(--aeu-p-accent),var(--aeu-p-inset) !important;font-weight:700;}
+#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell[data-theme] .aew-community-topbar{border-radius:var(--aeu-p-radius) !important;background:var(--aeu-p-surface-strong) !important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--aeu-p-border) !important;box-shadow:var(--aeu-p-shadow-sm),var(--aeu-p-inset) !important;padding:10px 12px !important;gap:10px !important;}
+#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell[data-theme] .aew-community-topbar input{border-radius:var(--aeu-p-radius-sm) !important;padding:9px 14px !important;line-height:1.5 !important;transition:border-color .18s ease,box-shadow .18s ease;}
+#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell[data-theme] .aew-community-topbar input:focus{outline:none !important;border-color:var(--aeu-p-border-hi) !important;box-shadow:0 0 0 2px var(--aeu-p-gold-soft) !important;}
+#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell[data-theme] .aew-community-topbar button{border-radius:var(--aeu-p-radius-sm) !important;padding:8px 16px !important;transition:background-color .16s ease,border-color .16s ease,transform .16s ease,box-shadow .16s ease;}
+#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell[data-theme] .aew-community-topbar button:hover{border-color:var(--aeu-p-border-hi) !important;transform:translateY(-1px);}
+#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell[data-theme] .aew-community-topbar button[data-aew-generate-posts]{background:var(--aeu-p-accent-bg) !important;color:var(--aeu-p-accent-ink) !important;border-color:var(--aeu-p-border-hi) !important;font-weight:700 !important;box-shadow:0 3px 12px rgba(142,104,44,.28),inset 0 1px 0 rgba(255,255,255,.32) !important;}
+#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell[data-theme] .aew-community-topbar button[data-aew-generate-posts]:hover{filter:brightness(1.07);}
+#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell[data-theme] .aew-community-feed{background:transparent !important;border:none !important;display:flex !important;flex-direction:column !important;gap:12px !important;}
+#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell[data-theme] .aew-community-row{border-radius:var(--aeu-p-radius) !important;padding:16px 20px !important;gap:14px !important;background:var(--aeu-p-surface-strong) !important;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--aeu-p-border) !important;box-shadow:var(--aeu-p-shadow-sm),var(--aeu-p-inset) !important;line-height:1.65 !important;transition:border-color .18s var(--aeu-p-ease),transform .18s var(--aeu-p-ease),box-shadow .18s var(--aeu-p-ease);}
+#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell[data-theme] .aew-community-row:hover{border-color:var(--aeu-p-border-hi) !important;transform:translateY(-2px);box-shadow:var(--aeu-p-shadow),inset 3px 0 0 var(--aeu-p-accent) !important;}
+#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell[data-theme] .aew-community-row .aew-post-preview{line-height:1.7 !important;font-size:13.5px !important;}
+#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell[data-theme] .aew-reply-count{border-radius:var(--aeu-p-radius-sm) !important;border:1px solid var(--aeu-p-border) !important;background:var(--aeu-p-surface-subtle) !important;font-variant-numeric:tabular-nums;font-weight:700;}
+#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell[data-theme] .aew-post-board{border-radius:999px !important;padding:3px 10px !important;border:1px solid var(--aeu-p-border) !important;background:var(--aeu-p-hover) !important;font-weight:600;line-height:1.35 !important;}
+
+/* Console, MVU, Backstage & Dossiers — Proper Card Padding */
+#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell[data-theme] .aeu-mvu-repair{border-radius:var(--aeu-p-radius) !important;padding:24px 28px !important;background:var(--aeu-p-surface-strong) !important;backdrop-filter:blur(14px) saturate(1.1);-webkit-backdrop-filter:blur(14px) saturate(1.1);border:1px solid var(--aeu-p-border) !important;box-shadow:var(--aeu-p-shadow),var(--aeu-p-inset) !important;}
+#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell[data-theme] .aew-call-planner,#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell[data-theme] .aew-dossier-select,#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell[data-theme] .aew-dossier-focus,#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell[data-theme] .aew-world-realm,#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell[data-theme] .aew-world-basis,#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell[data-theme] .aew-community-thread{border-radius:var(--aeu-p-radius) !important;padding:20px 24px !important;background:var(--aeu-p-surface-strong) !important;backdrop-filter:blur(14px) saturate(1.1);-webkit-backdrop-filter:blur(14px) saturate(1.1);border:1px solid var(--aeu-p-border) !important;box-shadow:var(--aeu-p-shadow),var(--aeu-p-inset) !important;}
+#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell[data-theme] .aew-runtime-settings{border-radius:var(--aeu-p-radius) !important;padding:14px 20px !important;background:var(--aeu-p-surface-strong) !important;backdrop-filter:blur(14px) saturate(1.1);-webkit-backdrop-filter:blur(14px) saturate(1.1);border:1px solid var(--aeu-p-border) !important;box-shadow:var(--aeu-p-shadow-sm),var(--aeu-p-inset) !important;}
+#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell[data-theme] .aew-runtime-settings > summary{padding:4px 0 !important;}
+#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell[data-theme] .aew-resilience,#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell[data-theme] .aew-stage-policies{padding:14px 18px !important;border-radius:var(--aeu-p-radius-sm) !important;}
+#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell[data-theme] .aew-toolbar select,#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell[data-theme] .aew-toolbar input{border-radius:var(--aeu-p-radius-sm) !important;padding:10px 14px !important;}
+#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell[data-theme] .aeu-mvu-modes label{border-radius:var(--aeu-p-radius-sm) !important;padding:14px 16px !important;transition:border-color .16s ease,background-color .16s ease,box-shadow .16s ease;}
+#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell[data-theme] .aeu-mvu-modes label:hover{border-color:var(--aeu-p-border-hi) !important;}
+#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell[data-theme] .aeu-mvu-actions button,#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell[data-theme] .aew-runtime-actions button,#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell[data-theme] .aeu-mvu-connection-row button,#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell[data-theme] .aeu-connection-intro button{border-radius:var(--aeu-p-radius-sm) !important;padding:9px 16px !important;transition:filter .16s ease,transform .16s ease,border-color .16s ease,box-shadow .16s ease;}
+#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell[data-theme] .aew-runtime-actions button[data-aew-realign-baseline]{background:var(--aeu-p-accent-bg) !important;color:var(--aeu-p-accent-ink) !important;border-color:var(--aeu-p-border-hi) !important;font-weight:700 !important;}
+#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell[data-theme] .aeu-mvu-actions button:hover,#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell[data-theme] .aew-runtime-actions button:hover,#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell[data-theme] .aeu-mvu-connection-row button:hover,#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell[data-theme] .aeu-connection-intro button:hover{transform:translateY(-1px);border-color:var(--aeu-p-border-hi) !important;}
+#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell[data-theme] .aeu-connection-intro,#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell[data-theme] .aew-menu-heading,#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell[data-theme] .aew-section-heading{border-radius:var(--aeu-p-radius) !important;padding:16px 22px !important;background:var(--aeu-p-surface-strong) !important;backdrop-filter:blur(14px) !important;-webkit-backdrop-filter:blur(14px) !important;border:1px solid var(--aeu-p-border) !important;box-shadow:var(--aeu-p-shadow-sm),var(--aeu-p-inset) !important;}
+#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell[data-theme] [data-aew-auto-status]{padding:10px 14px !important;border-radius:var(--aeu-p-radius-sm) !important;border:1px solid var(--aeu-p-border) !important;background:var(--aeu-p-surface-subtle) !important;border-left:3px solid var(--aeu-p-accent) !important;margin-top:10px !important;}
+#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell[data-theme] .aew-dossier-select button{border-radius:var(--aeu-p-radius-sm) !important;padding:10px 12px !important;transition:background-color .16s ease,border-color .16s ease,transform .16s ease;}
+#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell[data-theme] .aew-dossier-select button.active{box-shadow:inset 3px 0 0 var(--aeu-p-accent) !important;}
+
+/* Mobile Map Touch Pan & Place Details/Directory Native Scroll Fix */
+#aelderan-unified-shell#aelderan-unified-shell[data-theme] .aemap-viewport,.aemap-dialog .aemap-viewport{touch-action:none !important;overscroll-behavior:contain !important;}
+#aelderan-unified-shell#aelderan-unified-shell[data-theme] .aemap-side,#aelderan-unified-shell#aelderan-unified-shell[data-theme] .aemap-directory,.aemap-dialog .aemap-side,.aemap-dialog .aemap-directory{border-radius:var(--aeu-p-radius,10px) !important;padding:14px 16px !important;overflow-y:auto !important;-webkit-overflow-scrolling:touch !important;touch-action:pan-y !important;overscroll-behavior:contain !important;box-shadow:0 16px 40px rgba(0,0,0,.44) !important;}
+#aelderan-unified-shell#aelderan-unified-shell[data-theme] .aemap-details,#aelderan-unified-shell#aelderan-unified-shell[data-theme] [data-aemap-directory],.aemap-dialog .aemap-details,.aemap-dialog [data-aemap-directory]{touch-action:pan-y !important;-webkit-overflow-scrolling:touch !important;}
+#aelderan-unified-shell[data-theme] .aemap-commandbar input,#aelderan-unified-shell[data-theme] .aemap-commandbar select,#aelderan-unified-shell[data-theme] .aemap-commandbar button,#aelderan-unified-shell[data-theme] .aemap-scale-controls{border-radius:var(--aeu-p-radius-sm) !important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:var(--aeu-p-shadow-sm);}
+#aelderan-unified-shell[data-theme] .aemap-stage{border-radius:var(--aeu-p-radius) !important;overflow:hidden;box-shadow:var(--aeu-p-shadow),0 0 0 1px var(--aeu-p-border);}
+#aelderan-unified-shell[data-theme] .aeu-footer{background:var(--aeu-p-bar-bg) !important;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--aeu-p-border) !important;font-variant-numeric:tabular-nums;}
+#aelderan-unified-shell[data-theme] .aeu-status-dot{box-shadow:0 0 8px rgba(105,196,139,.65);}
+#aelderan-unified-shell ::-webkit-scrollbar{width:7px;height:7px;}
+#aelderan-unified-shell ::-webkit-scrollbar-track{background:transparent;}
+#aelderan-unified-shell ::-webkit-scrollbar-thumb{background:var(--aeu-p-scroll);border-radius:999px;}
+#aelderan-unified-shell ::-webkit-scrollbar-thumb:hover{background:var(--aeu-p-gold);}
+#aeu-music-panel{border-radius:12px !important;border:1px solid rgba(212,182,124,.36) !important;backdrop-filter:blur(16px) saturate(1.12) !important;-webkit-backdrop-filter:blur(16px) saturate(1.12) !important;box-shadow:0 20px 54px rgba(0,0,0,.58),inset 0 1px 0 rgba(255,240,204,.12) !important;}
+#aeu-music-panel button{border-radius:7px !important;transition:border-color .16s ease,background-color .16s ease,transform .16s ease;}
+#aeu-music-panel button:hover{border-color:rgba(232,204,148,.58) !important;}
+#aeu-launcher{transition:transform .22s cubic-bezier(.22,1,.36,1),box-shadow .22s ease,filter .22s ease !important;}
+#aeu-launcher:hover{transform:scale(1.06) !important;filter:drop-shadow(0 6px 18px rgba(199,164,100,.45)) !important;}
+
+/* Embedded Narrow Dock in Immersive Reader (286px column): Remove nested box-in-box padding & prevent vertical text wrapping */
+#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell[data-theme][data-air-embedded="true"]{box-shadow:none !important;border:0 !important;}
+#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell[data-theme][data-air-embedded="true"] #aelderan-content-area .card-box{padding:10px 10px !important;border:0 !important;background:transparent !important;box-shadow:none !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important;}
+#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell[data-theme][data-air-embedded="true"] #aelderan-content-area .profile-card{border-radius:9px !important;margin-bottom:8px !important;background:var(--aeu-p-surface-subtle) !important;}
+#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell[data-theme][data-air-embedded="true"] #aelderan-content-area .profile-card > .a-summary{padding:11px 12px !important;gap:6px 10px !important;flex-wrap:wrap !important;display:flex !important;align-items:center !important;justify-content:space-between !important;}
+#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell[data-theme][data-air-embedded="true"] #aelderan-content-area [data-aeu-quest] > .a-summary > .aeuq-heading{flex:1 1 100% !important;min-width:0 !important;display:flex !important;flex-wrap:wrap !important;align-items:center !important;gap:4px 10px !important;}
+#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell[data-theme][data-air-embedded="true"] #aelderan-content-area [data-aeu-quest] .aeuq-name{flex:1 1 140px !important;min-width:0 !important;line-height:1.48 !important;word-break:break-word !important;}
+#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell[data-theme][data-air-embedded="true"] #aelderan-content-area [data-aeu-quest] .aeuq-status{margin-left:auto !important;flex:0 0 auto !important;white-space:nowrap !important;}
+#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell[data-theme][data-air-embedded="true"] #aelderan-content-area :is(#tab-skill-combat,#tab-skill-life) .a-summary{display:grid !important;grid-template-columns:28px minmax(0,1fr) auto !important;align-items:center !important;gap:8px !important;padding:11px 12px !important;}
+#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell[data-theme][data-air-embedded="true"] #aelderan-content-area :is(#tab-skill-combat,#tab-skill-life) .a-summary > span:nth-child(2){min-width:0 !important;white-space:normal !important;word-break:break-word !important;line-height:1.45 !important;font-size:14px !important;}
+#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell[data-theme][data-air-embedded="true"] #aelderan-content-area .profile-card > .tray-content{padding:10px 12px 12px !important;}
+#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell[data-theme][data-air-embedded="true"] .aew-community-row{padding:12px 12px !important;gap:8px !important;}
+#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell[data-theme][data-air-embedded="true"] .aew-call-planner,#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell[data-theme][data-air-embedded="true"] .aeu-mvu-repair,#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell[data-theme][data-air-embedded="true"] .aew-dossier-focus,#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell[data-theme][data-air-embedded="true"] .aew-community-thread{padding:12px 12px !important;}
+#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell[data-theme][data-air-embedded="true"] .aeu-connection-intro,#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell[data-theme][data-air-embedded="true"] .aew-menu-heading{padding:12px 12px !important;}
+
+/* Mobile Responsive Refinements (<= 700px) — Zero Cramping, Zero Overflow */
+@media (max-width:700px){
+  #aelderan-unified-shell[data-theme]{border-radius:0 !important;box-shadow:none !important;}
+  #aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell[data-theme] #aelderan-content-area .card-box{padding:16px 15px !important;border-radius:10px !important;}
+  #aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell[data-theme] #aelderan-content-area .card-box:has([data-aeu-record-book]){padding:12px 12px !important;}
+  #aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell[data-theme] #aelderan-content-area .profile-card > .a-summary{padding:12px 14px !important;font-size:14px !important;}
+  #aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell[data-theme] #aelderan-content-area .profile-card > .tray-content{padding:12px 14px 14px !important;}
+  #aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell[data-theme] .aew-community-topbar{padding:8px 10px !important;gap:8px !important;flex-wrap:wrap !important;}
+  #aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell[data-theme] .aew-community-topbar button{padding:7px 12px !important;font-size:13px !important;}
+  #aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell[data-theme] .aew-community-row{padding:14px 14px !important;gap:10px !important;}
+  #aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell[data-theme] .aew-call-planner,#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell[data-theme] .aeu-mvu-repair,#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell[data-theme] .aew-dossier-focus,#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell[data-theme] .aew-world-realm,#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell[data-theme] .aew-community-thread{padding:15px 14px !important;}
+  #aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell[data-theme] .aew-runtime-settings{padding:12px 14px !important;}
+  #aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell[data-theme] .aeu-connection-intro,#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell[data-theme] .aew-menu-heading,#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell[data-theme] .aew-section-heading{padding:13px 14px !important;}
+  #aelderan-unified-shell#aelderan-unified-shell[data-theme] .aemap-side,#aelderan-unified-shell#aelderan-unified-shell[data-theme] .aemap-directory{padding:12px 14px !important;}
+  #aelderan-unified-shell#aelderan-unified-shell[data-theme] .aemap-toolbar{gap:6px !important;flex-wrap:wrap !important;}
+  #aelderan-unified-shell#aelderan-unified-shell[data-theme] .aemap-toolbar .aemap-search{min-width:120px !important;flex:1 1 120px !important;}
+  #aelderan-unified-shell#aelderan-unified-shell[data-theme] .aemap-toolbar select,#aelderan-unified-shell#aelderan-unified-shell[data-theme] .aemap-toolbar button{padding:6px 8px !important;font-size:12px !important;white-space:nowrap !important;}
+  #aelderan-unified-shell#aelderan-unified-shell[data-theme] .aemap-place-heading{gap:8px !important;padding-right:28px !important;}
+  #aelderan-unified-shell#aelderan-unified-shell[data-theme] .aemap-place-coord{white-space:nowrap !important;font-size:11.5px !important;}
+  #aelderan-unified-shell#aelderan-unified-shell[data-theme] .aemap-detail-tabs,.aemap-dialog .aemap-detail-tabs{display:flex !important;flex-wrap:nowrap !important;overflow-x:auto !important;gap:4px !important;scrollbar-width:none !important;}
+  #aelderan-unified-shell#aelderan-unified-shell[data-theme] .aemap-detail-tabs::-webkit-scrollbar,.aemap-dialog .aemap-detail-tabs::-webkit-scrollbar{display:none !important;}
+  #aelderan-unified-shell#aelderan-unified-shell[data-theme] .aemap-detail-tabs button,.aemap-dialog .aemap-detail-tabs button{white-space:nowrap !important;flex:0 0 auto !important;padding:6px 8px !important;font-size:12px !important;line-height:1.3 !important;}
+  #aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell[data-theme] .aeu-module-settings{padding:14px 12px !important;}
+  #aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell[data-theme] .aeu-module-table-head{display:none !important;}
+  #aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell[data-theme] .aeu-module-row{display:flex !important;flex-wrap:wrap !important;align-items:center !important;gap:8px 14px !important;padding:12px 10px !important;}
+  #aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell[data-theme] .aeu-module-row > span:first-child{flex:1 1 100% !important;min-width:0 !important;line-height:1.55 !important;}
+  #aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell#aelderan-unified-shell[data-theme] .aeu-module-row > label{display:inline-flex !important;align-items:center !important;gap:6px !important;white-space:nowrap !important;font-size:12.5px !important;padding:4px 8px !important;border-radius:6px !important;border:1px solid var(--aeu-p-border) !important;background:var(--aeu-p-surface-subtle) !important;}
+}
+@media (prefers-reduced-motion:reduce){#aelderan-unified-shell *,#aeu-launcher{transition:none !important;animation:none !important;}}`;
+   doc.head.appendChild(polishStyle);
+   suite.state='ready';return suite;
   }catch(error){suite.state='failed';throw error;}
  })();return suite.ready;
 }
