@@ -24911,6 +24911,31 @@ function renderBallad(piece) {
   const doc = (window.parent || window).document;
   const KEY = 'aelderan_unified_ui_v1';
   let shell, launcher, observer, timer, mountDelay, mountFrame=null, mountCount=0, scheduled = false, disposed = false, mounting = false;
+  
+  const fontNames144={'原版':'','宋体':'"Noto Serif SC","Songti SC","SimSun",serif','黑体':'"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif','楷体':'"STKaiti","KaiTi","Kaiti SC",serif'};
+  function restoreFont144(shell){
+    let name;
+    try{name=doc.defaultView.localStorage.getItem('ael.panelFont144')}catch{}
+    const style=doc.createElement('style');
+    style.textContent='#aelderan-unified-shell[data-type144] :is(.aeu-content,.aeu-stage,.aeu-masthead,.aeu-game-nav) :is(p,li,dd,dt,td,th,label,button,option,summary,span,small,b,strong,h2,h3,h4,div):not([class*=icon]):not([class*=fa-]){font-family:var(--type144)!important}';
+    shell.append(style);
+    applyFont144(shell,name);
+  }
+  function applyFont144(shell,name){
+    if(Object.hasOwn(fontNames144,name)&&fontNames144[name]){
+      shell.dataset.type144=name;shell.style.setProperty('--type144',fontNames144[name]);
+    }else{delete shell.dataset.type144;shell.style.removeProperty('--type144')}
+    for(const ctrl of doc.querySelectorAll('[data-panel-font144]'))ctrl.value=shell.dataset.type144||'原版';
+  }
+  function fontControl144(shell){
+    const label=doc.createElement('label'),select=doc.createElement('select');
+    label.textContent='面板字体';label.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:12px;color:#efd59f;padding:9px 12px';
+    select.dataset.panelFont144='';select.style.cssText='width:8em;min-height:38px;background:#10232d;color:#fff0c6;border:1px solid #776950;padding:0 9px';
+    for(const name of Object.keys(fontNames144))select.add(new doc.defaultView.Option(name,name));
+    select.value=shell.dataset.type144||'原版';
+    select.onchange=()=>{applyFont144(shell,select.value);try{doc.defaultView.localStorage.setItem('ael.panelFont144',select.value)}catch{select.title='仅本次生效'}};
+    label.append(select);return label;
+  }
   const manual107=(function guide107(host) {
   const doc = host.document;
   const phone = host.matchMedia('(max-width:700px)');
@@ -25215,7 +25240,7 @@ function renderBallad(piece) {
         const intro=doc.createElement('div');intro.className='aeu-connection-intro';
         intro.innerHTML='<p></p><button type="button"></button>';
         intro.querySelector('button').addEventListener('click',()=>select('tools',route.view.scope==='connection'?'tools':'connection'));
-        toolsPage.prepend(intro);
+        toolsPage.prepend(intro);toolsPage.prepend(fontControl144(shell));
       }
       const connectionIntro=toolsPage?.querySelector('.aeu-connection-intro');
       if(connectionIntro){
@@ -25602,6 +25627,7 @@ const facts=stat142+Object.entries(other).filter(([label,val])=>!(isCombat142&&[
     shell.innerHTML = `<header class="aeu-masthead"><div class="aeu-seal">${icon('world')}</div><div class="aeu-title"><small>AELDERAN</small><b>艾尔德兰</b></div><div class="aeu-session"><b data-aeu-identity></b><span data-aeu-clock></span></div><button data-aeu-tools title="控制台" aria-label="控制台" aria-pressed="false">${icon('settings')}</button><button data-aeu-fit title="放大或还原界面" aria-label="放大或还原界面">${icon('fit')}</button><button data-aeu-close title="收起游戏面板" aria-label="收起游戏面板">${icon('close')}</button></header>
       <div class="aeu-workspace"><nav class="aeu-game-nav" aria-label="游戏菜单">${nav.pages.map(page=>`<button data-aeu-page="${page.id}" data-aeu-current="false"><span class="aeu-menu-medallion">${icon(page.icon)}</span><span>${escape(page.label)}</span></button>`).join('')}</nav><main class="aeu-stage"><img class="aeu-scene-art" alt="" aria-hidden="true"><nav data-aeu-section-tabs aria-label="当前页面分类"></nav><div class="aeu-content"><div data-aeu-slot="play"></div><div hidden data-aeu-slot="backstage"></div><div hidden data-aeu-slot="variables"></div></div></main></div>
       <footer class="aeu-footer"><span class="aeu-status-dot"></span><span data-aeu-footer>第四天灾</span><span data-aeu-route aria-label="当前页面"></span><span data-aeu-hud aria-label="角色资源" hidden></span><button hidden data-aeu-back>返回世界线</button><button hidden data-aeu-failure data-aeu-diagnostic><span aria-hidden="true">!</span><span data-aeu-failure-text>推演未完成</span></button><button hidden data-aeu-resume>续跑</button></footer>`;
+    restoreFont144(shell);
     const scene=shell.querySelector('.aeu-scene-art');
     scene.onerror=()=>scene.hidden=true;
     if(globalThis.__AEU_ATMOSPHERE__)scene.src=globalThis.__AEU_ATMOSPHERE__;else scene.hidden=true;
@@ -25988,7 +26014,7 @@ function syncTitle105(shell, button, choices, shelf, active, label, attr) {
       }).join('');
       actions.innerHTML=`
 ${footerActions}<details><summary>界面设置</summary><div><button type="button" data-aeu-phone-action="guide">重看操作提示</button></div></details>`;
-      dialog.appendChild(actions);
+      actions.querySelector('details>div').prepend(fontControl144(shell));dialog.appendChild(actions);
       actions.addEventListener('click',event=>{
         const trigger=event.target.closest('[data-aeu-phone-action]');if(!trigger||trigger.disabled)return;
         if(trigger.dataset.aeuPhoneAction==='guide'){
@@ -27821,7 +27847,7 @@ shadow.append(style);
   const fontOptions=fontChoices.map(c=>'<option value="'+c.key+'">'+c.name+'</option>').join('');
   shadow.append(app);sceneTheme=createReaderSceneTheme(host,root,app);dialog=doc.createElement('dialog');dialog.className='air-settings';dialog.id='air-display-settings';if(typeof dialog.showPopover==='function')dialog.setAttribute('popover','auto');dialog.setAttribute('aria-labelledby','air-settings-title');dialog.innerHTML=`<header><h2 id="air-settings-title">阅读设置</h2><button data-air-settings-close aria-label="关闭阅读设置">${icon('close')}</button></header><div class="air-setting"><span>正文字号</span><label class="air-scale144"><input type="range" data-air-size144 aria-label="正文字号" min="10" max="26" step="1"><output data-air-value144></output></label></div><label class="air-setting air-font-setting"><span>正文字体</span><select data-air-reading-font aria-label="正文字体">${fontOptions}</select></label><label class="air-setting air-background-setting"><span>背景选择</span><select data-air-reading-background aria-label="背景选择">${backgroundOptions}</select></label><label class="air-setting">场景氛围<input type="checkbox" data-air-ambience></label><label class="air-setting">界面动效<input type="checkbox" data-air-motion></label><p>显示设置按角色保存，原始正文与游戏数值保持原样。</p>`;shadow.append(dialog);doc.body.append(root);
   input=q('[data-air-input]');
-  const rules144=doc.createElement('style');rules144.textContent="[data-air-fold144],[data-air-busy144][hidden],.air-app[data-surface=prologue]>[data-air-busy144]{display:none!important}\n .air-app>[data-air-busy144]:not([hidden]){display:flex;align-items:center;gap:12px;position:absolute;top:64px;left:50%;transform:translateX(-50%);background:#10252df5;border:1px solid #bc9e64;padding:4px 5px 4px 14px;border-radius:25px;color:#f2dfb6;white-space:nowrap;font:14px var(--air-body);z-index:43;box-shadow:0 3px 12px #0005}\n [data-air-busy144] button{border:1px solid #dfc18466;background:#233a42;color:#fff0cf;border-radius:20px;padding:6px 14px;min-height:34px}\n .air-app .air-story,.air-app .air-story .air-prose p{font-size:var(--air-reading-size,19px)!important}\n .air-settings [data-air-size144]{accent-color:#d8ba79;min-width:0;width:100%;height:36px}\n .air-settings .air-scale144{display:grid;grid-template-columns:1fr 4ch;align-items:center;width:min(54%,220px);gap:6px;color:#e8cb91}\n @media(max-width:760px){\n .air-app:not([data-surface=prologue]) .air-mobile-bottom>[data-air-fold144]{display:block!important;position:absolute;left:50%;transform:translateX(-50%);top:-26px;min-height:26px;line-height:24px;padding:0 15px;border:1px solid #d8ba7944;border-bottom:0;border-radius:12px 12px 0 0;font:13px var(--air-body);letter-spacing:.07em;color:#e6cea2;background:var(--air-scene-solid,#10242b)}\n .air-app[data-fold144=true]:not([data-surface=prologue]){grid-template-rows:59px minmax(0,1fr) calc(29px + env(safe-area-inset-bottom))!important}\n .air-app[data-fold144=true] .air-mobile-bottom>button:not([data-air-fold144]){display:none!important}\n .air-app[data-fold144=true]:not([data-surface=prologue]) .air-mobile-bottom>[data-air-fold144]{top:0;border:0;width:100%;height:29px;border-radius:0}\n .air-app:not([data-fold144=true]) .air-story{padding-bottom:42px!important}\n }";shadow.append(rules144);
+  const rules144=doc.createElement('style');rules144.textContent="[data-air-fold144],[data-air-busy144][hidden],.air-app[data-surface=prologue]>[data-air-busy144]{display:none!important}\n .air-app>[data-air-busy144]:not([hidden]){display:flex;align-items:center;gap:12px;position:absolute;top:64px;left:50%;transform:translateX(-50%);background:#10252df5;border:1px solid #bc9e64;padding:4px 5px 4px 14px;border-radius:25px;color:#f2dfb6;white-space:nowrap;font:14px var(--air-body);z-index:43;box-shadow:0 3px 12px #0005}\n [data-air-busy144] button{border:1px solid #dfc18466;background:#233a42;color:#fff0cf;border-radius:20px;padding:6px 14px;min-height:34px}\n .air-app .air-story,.air-app .air-story .air-prose p{font-size:var(--air-reading-size,19px)!important}\n .air-settings [data-air-size144]{accent-color:#d8ba79;min-width:0;width:100%;height:36px}\n .air-settings .air-scale144{display:grid;grid-template-columns:1fr 4ch;align-items:center;width:min(54%,220px);gap:6px;color:#e8cb91}\n @media(max-width:760px){\n .air-app:not([data-surface=prologue]) .air-mobile-bottom{grid-template-columns:repeat(5,minmax(0,1fr)) 44px!important}\n .air-app:not([data-surface=prologue]) .air-mobile-bottom>[data-air-fold144]{display:block!important;order:6;min-width:0;line-height:24px;padding:0;border:0;border-left:1px solid #d8ba7944;font:13px var(--air-body);letter-spacing:.05em;color:#e6cea2;background:transparent}\n .air-app[data-fold144=true]:not([data-surface=prologue]){grid-template-rows:59px minmax(0,1fr) calc(34px + env(safe-area-inset-bottom))!important}\n .air-app[data-fold144=true] .air-mobile-bottom>button:not([data-air-fold144]){display:none!important}\n .air-app[data-fold144=true]:not([data-surface=prologue]) .air-mobile-bottom>[data-air-fold144]{grid-column:1/-1;border:0;width:100%;height:32px;border-radius:0}\n @layer phoneReader101{.air-app[data-fold144=true] .air-mobile-bottom button[data-air-fold144]{min-height:30px!important;max-height:32px!important;padding:0!important}}\n }";shadow.append(rules144);
   q('[data-air-size144]').addEventListener('input',e=>{
     prefs.size=Number(e.target.value);app.style.setProperty('--air-reading-size',prefs.size+'px');
     q('[data-air-value144]').textContent=prefs.size+'px';
