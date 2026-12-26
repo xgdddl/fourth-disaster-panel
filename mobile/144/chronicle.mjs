@@ -1493,6 +1493,17 @@ if(n!==d)return n>d?'past':'before';
    N6:/塔穆尔|血蹄战团/,N7:/格拉克|大酋长/,N8:/空缺|悬空|空置|各守本营/,
    R1:/占领|夺取|攻占|拿下|攻陷|控制/,R2:/停战|和谈|停火|议和/,R3:/自治|接管/,W1:/失守|沦陷|攻陷|被占/,W2:/击退|败退|守住|打退/,W3:/撤兵|撤围|退兵|撤离|解围/
  };
+ function witnessedStrike(id,story){
+   if(!/^N[123]$/.test(id))return false;
+   const target={N1:chief,N2:'罗斯塔',N3:rival}[id];
+   for(const part of story.split(/(?:^|\n)\s*\|\s*攻方\s*[:：]\s*/).slice(1)){
+     const row=part.match(/^\[?科伦(?:·血蹄)?\]?\s*\|\s*守方\s*[:：]\s*\[?([^\]|\n]+?)\]?\s*\|/);
+     if(!row||![target,target.split('·')[0]].includes(row[1]))continue;
+     const action=part.split(/\n\s*\{/)[0];
+     if(/最终伤害\s*[:：]\s*造成\s*[1-9]\d*\s*点[^|\n]{0,18}伤害/.test(action))return true;
+   }
+   return false;
+ }
  function relevant(id,k,q){
    if(!topics[k].test(q)&&!(id.endsWith('0')&&fight.test(q)))return false;
    if(id.endsWith('0')&&!fight.test(q))return false;
@@ -1517,7 +1528,7 @@ if(n!==d)return n>d?'past':'before';
      if(!Object.hasOwn(labels,id))continue;
      const k=Object.keys(codes).find(key=>codes[key].includes(id));
      const retry=previous[k]?.text||'';
-     if(!plan.checks.includes(id)||!open(r,k)||(!evidence(q,body)&&!evidence(q,retry))||!relevant(id,k,q)||
+     if(!plan.checks.includes(id)||!open(r,k)||(!evidence(q,body)&&!evidence(q,retry))||!(relevant(id,k,q)||local(s,k)&&witnessedStrike(id,body))||
        claims.filter(([key])=>key===id).length!==1||
        k==='rite'&&events.phase(s,'rite')==='before'||k==='night'&&id!=='N5'&&events.phase(s,'night')==='before'||
        /^N[678]$/.test(id)&&events.phase(s,'council')==='before'||
@@ -1553,7 +1564,7 @@ if(n!==d)return n>d?'past':'before';
      if(!open(r,k)||!local(s,k)||!(last||focus(r,s,k)||seen))continue;
      if(k==='rite'&&events.phase(s,'rite')==='before'||k==='night'&&events.phase(s,'night')==='before')continue;
      const active=accepted.has(codes[k][0]);
-     const fought=(seen||last)&&fight.test(body)&&!/另一边|远方传来|听说|据说/.test(body);
+     const fought=(seen||last)&&(/回合清算|[|]\s*攻方\s*[:：]/.test(body)||fight.test(body)&&!/另一边|远方传来|听说|据说|回忆|转述|复述|口供|作证|证词|战斗装甲/.test(body));
      if(k==='night'&&!r.血蹄?.前夜&&events.phase(before,'night')==='open'&&
            (active||fought&&/伏击|遇袭|行刺|刺客|袭击|撤哨|暗哨/.test(body)&&/出刀|挥刀|挥剑|出手|交手|交战|反击|格挡|激战|中刀|斩伤|回合清算/.test(body)))
          (r.血蹄??={}).目击夜战=n;
