@@ -1702,7 +1702,7 @@ function auditFirst(group,name,a,tag){
   checkedActors++;
   const preset=canon.records[canon.aliases[name]||name]?.group===group;
   // 世界书预设人物由原设补静态档案。指定过伤势的普通人物需要原始血蓝。
-  const need=preset?['当前位置','当前行为','当前目标','金钱',group==='异人玩家'?'主角态度':'好感度']:
+  const need=preset?[...(group==='异人玩家'?['等级','模板','成长倾向']:[]),'当前位置','当前行为','当前目标','金钱',group==='异人玩家'?'主角态度':'好感度']:
     firstKeys[group].flatMap(k=>k==='成长倾向'&&a.指定数值===true?['属性','HP','MP']:k);
   const missing=need.filter(k=>absent(a[k]));
   if(missing.length)fieldIssues.push(tag+' 缺 '+missing.join('、'));
@@ -2498,23 +2498,27 @@ function parseCharacter(e,name){
   if(key){section=key[1];parts[section]=[]}
   else if(section&&line.trim())parts[section].push(line);
  }
- for(const k of ['基础信息','属性面板','外貌特征','归属','装备','物品','战斗技能','背景故事']){
+ const dynamicPlayer=/^异人玩家-/m.test(e.content)&&!parts.属性面板;
+ for(const k of ['基础信息',...(dynamicPlayer?[]:['属性面板']),'外貌特征','归属','装备','物品','战斗技能','背景故事']){
   assert(parts[k], '缺少'+k+'段');
  }
  const fields=k=>Object.fromEntries((parts[k]||[]).map(l=>l.match(/^    (\S+?): (.+)$/)?.slice(1)).filter(Boolean));
  const base=fields('基础信息'),stats=fields('属性面板');
  const a={...base,...fields('归属'),指定数值:true,原设编号:e.uid,属性:{},装备:{},物品栏:{},外貌:parts.外貌特征.map(x=>x.trim()).join('\n')};
  if(base.游戏流派){a.游戏风格=base.游戏流派;delete a.游戏流派}
- assert(['HP','MP'].every(k=>base[k]||e.content.includes('    '+k+':')),'缺少血蓝');
+ if(!dynamicPlayer)assert(['HP','MP'].every(k=>base[k]||e.content.includes('    '+k+':')),'缺少血蓝');
  if(base.年龄)a.年龄=parseInt(base.年龄);
- a.等级=parseInt(base.等级);
+ if(!dynamicPlayer)a.等级=parseInt(base.等级);
  if(name==='朝田'&&base.模板?.includes('人类形态')){a.模板='普通';a.外貌=fields('外貌特征').人类形态}
  a.背景故事=(parts.背景故事||[]).join('\n').split(/\n    隐藏秘密/)[0].trim().replace(/^公开情报:\s*/,'').trim();
  if(a.种族身份)a.种族=a.种族身份;
+ if(dynamicPlayer){delete a.指定数值;delete a.属性}
+ else {
  for(const k of dimensions)a.属性[k]=parseInt(stats[k]);
  for(const k of ['HP','MP']){
   const [当前,最大]=(base[k]?base[k].split('/'):e.content.split('    '+k+':')[1].match(/\d+/g).slice(0,2)).map(x=>parseInt(x));
   a[k]={当前,最大};
+ }
  }
  for(const line of parts.装备||[]){
   if(!line.includes('|')){assert(/^(武器|防具|饰品):\s*(无)?$|^无$/.test(line.trim()),'装备格式不正确');continue}
@@ -2582,6 +2586,7 @@ function parseCharacter(e,name){
   for(const [n,s] of Object.entries(a[key]))assert(s.描述&&s.熟练度等级,name+n);
  }
 
+ if(dynamicPlayer){assert(a.外貌&&a.背景故事,'缺少外貌或公开背景');return a}
  assert(Number.isInteger(a.等级)&&a.等级>=1&&a.等级<=50,'等级错误');
  assert(dimensions.every(k=>Number.isInteger(a.属性[k])&&a.属性[k]>=0),'六维不全');
  for(const bar of [a.HP,a.MP])assert(bar.最大>=(bar===a.MP?0:1)&&bar.当前>=0&&bar.当前<=bar.最大,'血蓝格式错误');
@@ -2633,6 +2638,10 @@ function watchCharacterBooks(){
    if(canon.errors.length)console.warn('[第四天灾] 人物库',canon.errors);
  }
  function failure(e){
+   ++revision;
+   loading=null;
+   books.clear();
+   canon=characterIndex(books);
    indexError='人物索引未载入 '+String(e?.message||e);
    console.error('[第四天灾]',indexError);
  }
@@ -2645,11 +2654,22 @@ function watchCharacterBooks(){
      if(loading?.key===key)return loading.task;
      if(!indexError&&!loading&&key===JSON.stringify(canon.books))return;
      const ticket=++revision;
+     loading=null;
      books.clear();
      canon=characterIndex(books);
+     if(typeof getWorldbookNames==='function'){
+       const available=getWorldbookNames();
+       if(names.some(n=>!available.includes(n))){
+         indexError='等待酒馆导入角色世界书';
+         return;
+       }
+     }
      const task=Promise.all(names.map(async n=>[n,await getWorldbook(n)])).then(rows=>{
        if(ticket!==revision||!active())return;
-       for(const [n,entries] of rows)books.set(n,entries);
+       for(const [n,entries] of rows){
+         if(n===b.primary&&/^第四天灾/.test(n)&&entries.length===0)throw Error('角色主书为空，等待导入完成');
+         books.set(n,entries);
+       }
        publish();
      }).catch(e=>{if(ticket===revision&&active())failure(e)})
        .finally(()=>{if(ticket===revision)loading=null});
@@ -2658,8 +2678,9 @@ function watchCharacterBooks(){
    }catch(e){failure(e)}
  }
  function saved(name,data){
-   if(!active()||!books.has(name))return;
-   if(!data?.entries){books.clear();canon=characterIndex(books);return changed()}
+   if(!active())return;
+   if(!books.has(name))return indexError?changed():undefined;
+   if(!data?.entries||!Object.keys(data.entries).length){books.clear();canon=characterIndex(books);return changed()}
    books.set(name,Object.values(data.entries));
    publish();
  }
@@ -2706,7 +2727,7 @@ function applyParty(s,old){
      const history=actor.背景故事?.match(/【旧档意向，仅作背景】[\s\S]+/);
      if(history)original.背景故事+='\n'+history[0];
      Object.assign(actor,original);
-     for(const k of ['HP','MP'])actor[k].当前=Math.max(0,actor[k].当前-lost[k]);
+     if(original.HP)for(const k of ['HP','MP'])actor[k].当前=Math.max(0,actor[k].当前-lost[k]);
     }
    }
    if(group==='异人玩家'){
