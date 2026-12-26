@@ -2710,7 +2710,43 @@ function person107(actor) {
   }
   return out;
 }
-function applyParty(s,old){
+function visibleCombat144(body){
+  const visible=String(body||'').replace(/<(think|thinking|analysis|reasoning|ta_plan|summary|options|UpdateVariable|JSONPatch|forum|bbs)\b[^>]*>[\s\S]*?<\/\1>/gi,'');
+  return visible;
+}
+function openingResources(visible){
+ const panels=Array.from(visible.matchAll(/<ui-combat>([\s\S]*?)<\/ui-combat>/gi),m=>m[1]);
+ const radar=panels.filter(p=>p.includes('{战局雷达}'));
+ if(radar.length!==1||panels.filter(p=>p.includes('{回合清算}')).length!==1)return ()=>{};
+ const lines=panels.join('\n').split(/\r?\n/);
+ const bars=radar[0].split(/\r?\n/).map(line=>line.match(/^\s*\|\s*(?:友方|敌方|中立)\s*[:：]\s*([^|]+?)\s*\|.*?\bHP\s*(\d+)\s*\/\s*(\d+).*?\bMP\s*(\d+)\s*\/\s*(\d+)/i)).filter(Boolean);
+ return (full,name,original,lost)=>{
+   const matches=n=>n===full||n===name;
+   const rows=bars.filter(m=>matches(m[1]));
+   if(rows.length!==1)return;
+   const [,who,h,H,m,M]=rows[0],hp=+h,mp=+m;
+   const actions=lines.filter(l=>matches(l.match(/^\s*\|\s*攻方\s*[:：]\s*([^|]+?)\s*\|/)?.[1]));
+   const own=lines.filter(l=>l.includes(who)).join('\n');
+   if(+H===original.HP.最大&&hp<=+H&&!lost.HP&&!/复活|治疗|恢复|回复|回满|重生/.test(own)){
+     let left=hp;
+     for(const line of lines){
+       const dot=line.match(/^\s*\|\s*状态扣血\s*[:：]\s*(\S+)\s+因.+?剩余\s*(\d+)\s*\/\s*(\d+)/);
+       if(dot&&matches(dot[1])&&+dot[3]===+H&&+dot[2]<=left)left=+dot[2];
+     }
+     lost.HP=Math.max(0,original.HP.当前-left);
+   }
+   if(+M!==original.MP.最大||mp>+M||(lost.MP&&lost.MP!==+M-mp)||/回蓝|汲取|恢复|回复|回满|复活/.test(own))return;
+   let cost=0;
+   for(const line of actions){
+     const charge=line.match(/\|\s*消耗\s*[:：]\s*(\d+)\s*点?\s*MP\s*(?:\||$)/i);
+     if(!charge)return;
+     cost+=Number(charge[1]);
+   }
+   if(cost<=mp)lost.MP=Math.max(0,original.MP.当前-mp+cost);
+ };
+}
+function applyParty(s,old,body){
+ let battlefield;
  for(const group of ['NPC档案','异人玩家']){
   for(const [name,actor] of Object.entries(s[group])){
    const prior=old[group]?.[name];
@@ -2724,6 +2760,10 @@ function applyParty(s,old){
       lost[k]=v.当前===0?Infinity:Math.max(0,v.最大-v.当前);
      }
      const original=structuredClone(preset.a);
+     if(original.HP&&body?.includes("<ui-combat>")){
+       battlefield??=openingResources(visibleCombat144(body));
+       battlefield(full,name,original,lost);
+     }
      const history=actor.背景故事?.match(/【旧档意向，仅作背景】[\s\S]+/);
      if(history)original.背景故事+='\n'+history[0];
      Object.assign(actor,original);
@@ -2899,7 +2939,7 @@ function combatRounds(body) {
     } else list.push({number,verdict});
     rounds.set(name,list);
   }
-  const visible=String(body||'').replace(/<(think|thinking|analysis|reasoning|ta_plan|summary|options|UpdateVariable|JSONPatch|forum|bbs)\b[^>]*>[\s\S]*?<\/\1>/gi,'');
+  const visible=visibleCombat144(body);
   for (const [,panel] of visible.matchAll(/<ui-combat>([\s\S]*?)<\/ui-combat>/gi)) {
     for (const part of panel.split(/(?=\{回合清算\})/)) {
       const id=part.match(/\|\s*回合\s*[:：]\s*第?\s*\[?(\d+)/)?.[1];
@@ -2993,7 +3033,7 @@ export function tickCooldowns(s,old,body,fresh=true) {
 export function settleTurn(s,old,body,turn){
   if(!s?.世界数据?.资料片||!old?.世界数据?.资料片)return;
   const fresh113=settleClock113(s,old,body,turn);
-  applyParty(s,old);
+  applyParty(s,old,body);
   reconcileItems114(s,old);
   tickCooldowns(s,old,body,fresh113);
   settleArcs(s,old);
