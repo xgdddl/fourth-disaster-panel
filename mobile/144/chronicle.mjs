@@ -2508,17 +2508,33 @@ if(!humanSide&&d===29&&!r.血蹄?.前夜&&events.phase(s,'night')!=='before')ret
  const modern=s=>!s.世界数据._编年||s.世界数据._编年.纪年版===126;
  function death(r,claims,before,after,world,story,cast,confirmed,rejected){
    if(!claims.some(([id])=>id==='确认死亡'))return;
-   const facts=proof.sentences(story),now=day(after);
+   let facts=proof.sentences(story);const now=day(after);
    const actors=new Set(cast.map(x=>x.name));
     for(const seat of Object.values(r.继任||{}))if(seat.姓名)actors.add(seat.姓名);
     const all=new Set([...actors,...Object.keys(before.NPC档案||{}),...Object.keys(after.NPC档案||{})]);
+    const aliases=new Map();
+    for(const [short,full] of Object.entries({"凯尔":"凯尔·铁砧","艾拉瑞亚":"艾拉瑞亚·月影","莉莉":"莉莉·轻足","布罗克":"布罗克·石盾","奥莉":"奥莉·奥古斯塔","梅尔":"梅尔·莱茵","茜诺薇拉":"茜诺薇拉·薇瑟尔玛","缇娜瑞尔":"缇娜瑞尔·绘星·白枝","伊莉丝":"伊莉丝·星虹","赫恩":"赫恩·瓦尔德","法尔诺丹":"法尔诺丹·血狂","加洛德":"加洛德·斯盖","奥莉薇娅":"奥莉薇娅·夜风","洛伦兹":"洛伦兹·瓦恩","艾德琳":"艾德琳·埃瑟","康斯坦丁":"康斯坦丁·埃瑟","雷金纳德":"雷金纳德·埃瑟","阿尔伯特":"阿尔伯特·格雷","伊莎贝尔":"伊莎贝尔·莫兰","海因里希":"海因里希·瓦洛","塞德里克":"塞德里克·霍尔","埃里克":"埃里克·铁林","杜瓦尔":"杜瓦尔·瓦伦","奥伯伦":"奥伯伦·斯特林","夏洛特":"夏洛特·马塞纳","塞西莉":"塞西莉·内维尔","凯恩":"凯恩·裂石","沃里克":"沃里克·裂石","罗根":"罗根·裂石","赫隆迪尔":"赫隆迪尔·灰鬃","科尔达罗":"科尔达罗·灰鬃","鲁克":"鲁克·灰鬃","苏尔卡":"苏尔卡·雪见","卓力格":"卓力格·灰鬃","哈拉克":"哈拉克·霜狼","乌尔里克":"乌尔里克·霜狼","拉娅":"拉娅·霜狼","格拉克":"格拉克·血蹄","莫拉":"莫拉·血蹄","苏洛克":"苏洛克·血蹄","布恩":"布恩·血蹄","塔穆尔":"塔穆尔·血蹄","科伦":"科伦·血蹄","阿莉克丝":"阿莉克丝·瑟曦","凉茶茶":"凉凉茶","巴姆哈特":"巴哈姆特"})){
+      if(!all.has(full)||world?.角色?.玩家?.[short])continue;
+      if([before,after].some(s=>s.主角面板.姓名===short||s.异人玩家?.[short]))continue;
+      if([...all].some(n=>n!==full&&n.startsWith(short+'·')))continue;
+      const a=after.NPC档案?.[short]||before.NPC档案?.[short];
+      const b=after.NPC档案?.[full]||before.NPC档案?.[full];
+      if(a&&b&&['原设编号','种族','性别'].some(k=>a[k]&&b[k]&&![a[k],b[k]].includes('未知')&&a[k]!==b[k]))continue;
+      aliases.set(short,full);
+      all.delete(short);
+      if(!full.startsWith(short+'·'))facts=facts.map(q=>q.replaceAll(short,full));
+    }
    for(const [id,value] of claims){
     if(id!=='确认死亡')continue;
-    for(const raw of [].concat(value)){
+    for(const input of [].concat(value)){
+     if([before,after].some(s=>s.主角面板.姓名===input||s.异人玩家?.[input])||world?.角色?.玩家?.[input]){
+       rejected.push('确认死亡');continue;
+     }
+     const raw=aliases.get(input)||input;
      const match=typeof raw==='string'&&raw.length>=2&&!all.has(raw)?[...all].filter(x=>x.startsWith(raw+'·')):[];
      const n=match.length===1?match[0]:raw;
      const short=typeof n==='string'?n.split('·')[0]:'';
-     const unique=short.length>=2&&[...all].filter(x=>x.split('·')[0]===short).length===1;
+     const unique=short.length>=2&&[...all].filter(x=>x.split('·')[0]===short).length===1&&![before,after].some(s=>s.主角面板.姓名===short||s.异人玩家?.[short])&&!world?.角色?.玩家?.[short];
      if(r.光辉?.仪式?.key==='ascend'&&n==='奥勒留四世'||['宫本武藏','紫罗兰','赫恩·瓦尔德'].includes(n)||typeof n!=='string'||!n||n.length>48||[before,after].some(s=>n===s.主角面板.姓名||s.异人玩家?.[n])||world?.角色?.玩家?.[n]||
        !(actors.has(n)||before.NPC档案?.[n]||after.NPC档案?.[n]||world?.角色?.NPC?.[n])||
        !facts.some((q,factIndex)=>{
