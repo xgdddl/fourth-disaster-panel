@@ -2618,54 +2618,60 @@ function characterIndex(books){
  }
  return {records,aliases,errors,books:[...books.keys()]};
 }
-let canon=characterIndex(new Map());
+let canon=characterIndex(new Map()), indexError='';
 function indexStatus(){
- return {books:canon.books.slice(),count:Object.keys(canon.records).length,errors:canon.errors.slice()};
+ return {books:canon.books.slice(),count:Object.keys(canon.records).length,errors:indexError?[indexError,...canon.errors]:canon.errors.slice()};
 }
-async function watchCharacterBooks(){
- const context=SillyTavern.getContext(),bus=context.eventSource,ev=context.eventTypes;
- const owner=context.characterId;
- const active=()=>SillyTavern.getContext().characterId===owner;
- const bindings=()=>{
-  const b=getCharWorldbookNames('current');
-  return [...new Set([b.primary,...b.additional].filter(Boolean))];
- };
- let revision=0,disposed=false;
- const books=new Map();
+function watchCharacterBooks(){
+ const ctx=SillyTavern.getContext(),bus=ctx.eventSource,ev=ctx.eventTypes;
+ const owner=ctx.characterId, books=new Map();
+ let revision=0,disposed=false,loading;
+ const active=()=>!disposed&&SillyTavern.getContext().characterId===owner;
  function publish(){
-  canon=characterIndex(books);
-  if(canon.errors.length)console.warn('[第四天灾] 人物库',canon.errors);
+   canon=characterIndex(books);
+   indexError='';
+   if(canon.errors.length)console.warn('[第四天灾] 人物库',canon.errors);
  }
- async function refresh(){
-  if(disposed||!active())return;
-  const ticket=++revision;
-  const names=bindings();
-  const entries=await Promise.all(names.map(async n=>[n,await getWorldbook(n)]));
-  if(disposed||ticket!==revision||!active())return;
-  books.clear();
-  for(const [n,rows] of entries)books.set(n,rows);
-  publish();
- }
- function saved(name,data){
-  if(disposed||!active())return;
-  if(!books.has(name))return;
-  if(!data?.entries)return refresh();
-  books.set(name,Object.values(data.entries));
-  publish();
+ function failure(e){
+   indexError='人物索引未载入 '+String(e?.message||e);
+   console.error('[第四天灾]',indexError);
  }
  function changed(){
-  if(active()&&JSON.stringify(bindings())!==JSON.stringify([...books.keys()]))return refresh();
+   if(!active())return;
+   try{
+     const b=getCharWorldbookNames('current');
+     const names=[...new Set([b.primary,...(b.additional||[])].filter(Boolean))];
+     const key=JSON.stringify(names);
+     if(loading?.key===key)return loading.task;
+     if(!indexError&&!loading&&key===JSON.stringify(canon.books))return;
+     const ticket=++revision;
+     books.clear();
+     canon=characterIndex(books);
+     const task=Promise.all(names.map(async n=>[n,await getWorldbook(n)])).then(rows=>{
+       if(ticket!==revision||!active())return;
+       for(const [n,entries] of rows)books.set(n,entries);
+       publish();
+     }).catch(e=>{if(ticket===revision&&active())failure(e)})
+       .finally(()=>{if(ticket===revision)loading=null});
+     loading={key,task};
+     return task;
+   }catch(e){failure(e)}
  }
- await refresh();
- if(!active())return;
- const listeners=[[ev.WORLDINFO_UPDATED,saved],[ev.CHARACTER_EDITED,changed],[ev.WORLDINFO_SETTINGS_UPDATED,changed],[ev.GENERATION_STARTED,changed]];
- for(const [event,fn] of listeners)bus.on(event,fn);
+ function saved(name,data){
+   if(!active()||!books.has(name))return;
+   if(!data?.entries){books.clear();canon=characterIndex(books);return changed()}
+   books.set(name,Object.values(data.entries));
+   publish();
+ }
+ const listeners=[[ev.WORLDINFO_UPDATED,saved],[ev.CHARACTER_EDITED,changed],[ev.WORLDINFO_SETTINGS_UPDATED,changed],
+   [ev.CHAT_CHANGED,changed],[ev.GENERATION_STARTED,changed]];
+ for(const [event,fn] of listeners)if(event)bus.on(event,fn);
  window.addEventListener('pagehide',()=>{
-  disposed=true;
-  for(const [event,fn] of listeners)bus.removeListener(event,fn);
+   disposed=true;
+   for(const [event,fn] of listeners)if(event)bus.removeListener(event,fn);
  },{once:true});
+ changed();
 }
-
 
 function person107(actor) {
   if (!actor || (!Object.hasOwn(actor,'短期目标') && !Object.hasOwn(actor,'长期目标'))) return actor;
@@ -3153,5 +3159,4 @@ if (typeof $ === 'function') {
 })();
 /* AEU MVU SCHEMA BRIDGE END */
 
-if(typeof window!=='undefined'&&typeof getCharWorldbookNames==='function')
- watchCharacterBooks().catch(e=>console.error('[第四天灾] 人物索引未载入',e));
+if(typeof window!=='undefined'&&typeof SillyTavern!=='undefined'&&SillyTavern.getContext().eventSource)watchCharacterBooks();
