@@ -2932,6 +2932,85 @@ async function openingBook132(id,current,stop,actor){
  check(fresh);
  return fresh;
 }
+const session149=(function entry149(){
+ const frame=window.frameElement,host=window.parent,embedded=!!window.__AIR_EMBEDDED_STAGE__;
+ const context=()=>host.SillyTavern?.getContext?.();
+ const entries=host.document.__aelEntry149??=new WeakMap();
+ let first,key,submitted=false;
+ const token=Symbol();
+ function matches(ctx=context()){
+  if(!ctx?.chat?.[0])return false;
+  const api=host.SillyTavern;
+  const id=JSON.stringify([ctx.characterId,ctx.groupId,api.getCurrentChatId?.()??ctx.chatId,ctx.chat[0].swipe_id??0]);
+  if(!first){first=ctx.chat[0];key=id}
+  return first===ctx.chat[0]&&key===id;
+ }
+ matches();
+ const state=()=>entries.get(first);
+ function current(ctx=context()){
+  return matches(ctx)&&ctx.chat.length===1&&!first.is_user;
+ }
+ function fresh(ctx){
+  return current(ctx)&&(!frame||frame.isConnected&&frame.contentDocument===document);
+ }
+ function blocked(){
+  const x=state();
+  return x?.key===key&&(x.closed||x.done||x.sending);
+ }
+ function forget(d=entries.draft){
+  if(!d||d!==entries.draft)return;
+  delete entries.draft;
+  host.clearTimeout(d.timer);
+  d.off?.();
+ }
+ const own=d=>d.first===first&&d.key===key;
+ if(entries.draft&&!own(entries.draft))forget();
+ return {
+  auto:ctx=>fresh(ctx)&&!blocked(),
+  keep(read){
+   if(!current()||blocked())return;
+   const data=read();
+   if(!data)return;
+   forget();
+   const d=entries.draft={first,key,embedded,data:host.structuredClone(data),until:host.performance.now()+5000};
+   // 注册和执行都在父页。直接从已卸载的 iframe 调用父页 setTimeout 会被 Chrome 取消。
+   const expire=host.Reflect.apply.bind(null,forget,null,[d]);
+   host.Promise.resolve(5000).then(host.setTimeout.bind(host,expire)).then(host.Reflect.set.bind(null,d,'timer'));
+   const {eventSource:bus,eventTypes}=context(),change=eventTypes?.CHAT_CHANGED;
+   if(change&&bus?.on&&bus.removeListener){
+    const check=()=>{if(!current())forget(d)};
+    bus.on(change,check);
+    d.off=()=>bus.removeListener(change,check);
+   }
+  },
+  take(){
+   const d=entries.draft;
+   if(!d||d.embedded!==embedded)return;
+   forget();
+   if(own(d)&&host.performance.now()<d.until)return structuredClone(d.data);
+  },
+  exit(){if(fresh()&&!blocked()){forget();entries.set(first,{key,closed:true})}},
+  manual(){
+   if(submitted)return matches(); // 仅原提交页保留“查看角色”，提交按钮仍锁定。
+   if(!fresh())return false;
+   forget();
+   if(state()?.key===key&&state().closed)entries.delete(first);
+   return !blocked();
+  },
+  claim(){
+   if(!fresh()||blocked())return false;
+   forget();
+   entries.set(first,{key,sending:token});
+   return true;
+  },
+  finish(sent){
+   if(state()?.sending!==token)return;
+   submitted=sent;
+   if(sent)entries.set(first,{key,done:true});
+   else entries.delete(first);
+  }
+ };
+})();
 async function submitOpening59() {
   const button = document.getElementById('submit-btn');
   if (submitOpening59.locked || button.disabled) return;
@@ -2978,6 +3057,7 @@ async function submitOpening59() {
     failure = '无法打开创建确认框，请重试。';
     if (!await confirmArrival106(payload)) return;
     current();
+    if(!session149.claim())stop('开场已变更或正在提交，请核对当前聊天。');
     button.innerText = '数据正在与系统融合...';
     failure = '整理开场资料失败，请检查角色填写内容。';
     const { mvuUpdates, messageContent, profile } = payload;
@@ -3075,6 +3155,7 @@ async function submitOpening59() {
     if (sent) button.innerText = '请核对原聊天';
     alert(progress + failure + (sent ? '为避免重复发送，本页已停止再次提交。' : ''));
   } finally {
+    session149.finish(sent);
     if (!sent) {
       submitOpening59.locked = false;
       button.disabled = false;
@@ -3235,7 +3316,7 @@ function cancelNextScene(keepKey=""){clearTimeout(nextSceneTimer);nextSceneTimer
   paint121(saved||{...starter121,playMode:mode});
   if(!saved)for(const el of document.querySelectorAll('.wpn-entry,.amr-entry'))el.dataset.starter='yes';
  }
- function selectModeImmediately(event){const button=event.currentTarget;if(button.disabled)return;event.preventDefault();event.stopImmediatePropagation();if(button.classList.contains("active"))return;chooseMode111(button.id==="mode-player"?"玩家":"NPC");queueRefresh()}const immediateModeButtons=[...document.querySelectorAll("#mode-npc,#mode-player")];immediateModeButtons.forEach(button=>button.addEventListener("click",selectModeImmediately,{capture:true}));const actions=node("div","opening-stage-actions");const motionButton=node("button","motion-control");motionButton.type="button";const motionDemo=node("button","motion-demo","演示");motionDemo.type="button";motionDemo.setAttribute("aria-label","演示当前页动效，不改变填写");const motionMedia=window.matchMedia("(prefers-reduced-motion: reduce)");let motionPaused=false;function syncMotion(){const paused=motionPaused||motionMedia.matches;root.dataset.openingMotion=paused?"paused":"full";if(paused)app.querySelectorAll(".ui-settling").forEach(control=>control.classList.remove("ui-settling"));motionButton.disabled=motionMedia.matches;motionDemo.disabled=paused;motionButton.textContent=motionMedia.matches?"静态模式":paused?"动效：关":"动效：开";motionButton.setAttribute("aria-pressed",String(paused));motionButton.setAttribute("aria-label",motionMedia.matches?"系统已启用减少动态效果":paused?"开启环境动效":"关闭环境动效");syncOcean();syncWaterfall()}motionButton.addEventListener("click",()=>{motionPaused=!motionPaused;syncMotion()});motionDemo.addEventListener("click",()=>{const current=pages.querySelector(".page.active");current?.getAnimations({subtree:true}).filter(animation=>["archivePageIn","archiveFieldIn"].includes(animation.animationName)).forEach(animation=>{animation.currentTime=0;animation.play()})});motionMedia.addEventListener("change",syncMotion);syncMotion();const stageButton=node("button","stage-control","返回酒馆");stageButton.type="button";stageButton.setAttribute("aria-label","返回酒馆，保留当前填写");actions.append(motionButton,motionDemo,stageButton);document.querySelector(".creator-header").append(actions);const cover=document.getElementById("page-cover");const coverButton=document.getElementById("cover-enter");const coverWordmark=node("div","cover-wordmark");const coverTitle=cover.querySelector(".cover-title");const coverWording=coverTitle.textContent;coverTitle.setAttribute("aria-label",coverWording);coverTitle.replaceChildren(...Array.from(coverWording,letter=>node("span","cover-glyph",letter)));const coverEyebrow=cover.querySelector(".cover-eyebrow");coverEyebrow.textContent="艾尔德兰";coverEyebrow.before(coverWordmark);coverWordmark.append(cover.querySelector(".cover-crest"),coverEyebrow,coverTitle,cover.querySelector(".cover-underline"));[".cover-meta",".cover-sub",".cover-copy",".cover-hint"].forEach(selector=>{cover.querySelector(selector).hidden=true});let frame,host;try{frame=window.frameElement;host=frame?.ownerDocument}catch(_){}let opened=false,entered=false,editing=false;let entryRequest=0,entryFrame=0,entryTimer=0;let oldStyle,oldPopover,oldHostOverflow;let presentationStyle;const parentKey=event=>{if(!editing||event.key!=="Escape"||document.querySelector("dialog[open]"))return;if(app.dataset.view==="origins"){event.preventDefault();closeStage();return;}if(app.classList.contains("is-unsealing"))return;if(host?.querySelector("dialog[open]"))return;event.preventDefault();closeStage()};const stageCss='[data-opening-stage="open"]{position:fixed!important;inset:0!important;display:block!important;width:100vw!important;max-width:none!important;min-width:0!important;height:100dvh!important;min-height:0!important;max-height:100dvh!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;box-sizing:border-box!important;overflow:auto!important;background:#131410!important;opacity:1!important;transform:none!important;box-shadow:0 0 0 100vmax #131410!important}[data-opening-stage="open"]::backdrop{background:#131410;pointer-events:auto}';function openStage(){if(editing)return;editing=true;root.dataset.openingMode="creating";document.querySelector("[data-opening-webfonts]")?.setAttribute("media","all");activeSceneSeen="";refresh();app.classList.remove("archive-paused");app.classList.add("creation-active");if(entered&&cover.classList.contains("hidden")){app.classList.remove("cover-open")}if(window.__AIR_EMBEDDED_STAGE__){root.classList.add("stage-open");return;}if(!frame||!host||typeof frame.showPopover!=="function")return;const priorStyle=frame.getAttribute("style");const priorPopover=frame.getAttribute("popover");const overflow=host.body.style.overflow;const style=host.createElement("style");style.textContent=stageCss;try{host.head.append(style);frame.setAttribute("popover","manual");frame.dataset.openingStage="open";frame.showPopover();oldStyle=priorStyle;oldPopover=priorPopover;oldHostOverflow=overflow;presentationStyle=style;opened=true;host.body.style.overflow="hidden";root.classList.add("stage-open");host.addEventListener("keydown",parentKey);window.scrollTo({top:0,behavior:"instant"});requestAnimationFrame(syncEmbedHeight)}catch(_){try{if(frame.matches(":popover-open"))frame.hidePopover()}catch(_){}delete frame.dataset.openingStage;if(priorPopover===null)frame.removeAttribute("popover");else frame.setAttribute("popover",priorPopover);style.remove()}}function closeStage(){game111?.leave();app.classList.remove('advanced111');cancelCoverEntry();if(!editing&&!opened)return;editing=false;root.classList.remove("stage-open");root.dataset.openingMode="cover";cancelNextScene();sceneRequest++;sceneNotice.hidden=true;if(opened){opened=false;root.classList.remove("stage-open");try{if(frame.matches(":popover-open"))frame.hidePopover()}catch(_){}delete frame.dataset.openingStage;if(oldPopover===null)frame.removeAttribute("popover");else frame.setAttribute("popover",oldPopover);if(oldStyle===null)frame.removeAttribute("style");else frame.setAttribute("style",oldStyle);presentationStyle?.remove();host.body.style.overflow=oldHostOverflow;host.removeEventListener("keydown",parentKey)}app.classList.remove("creation-active","is-unsealing");app.classList.add("cover-open","archive-paused");cover.classList.remove("hidden");coverButton.disabled=false;coverButton.textContent=submitOpening59.locked?"查看角色":"继续创建";if(!disposed){refresh();lastEmbedHeight=0;syncEmbedHeight();requestAnimationFrame(()=>coverButton.focus({preventScroll:true}))}}function cancelCoverEntry(){entryRequest++;cancelAnimationFrame(entryFrame);clearTimeout(entryTimer);root.dataset.openingEntry="idle";app.classList.remove("is-unsealing");cover.removeAttribute("aria-busy");coverButton.disabled=false}function beginCoverEntry(){if(disposed)return;cancelCoverEntry();const request=++entryRequest;root.dataset.openingEntry="revealing";cover.setAttribute("aria-busy","true");coverButton.disabled=true;coverButton.textContent="封印解除中";sceneNotice.hidden=true;showOrigins();openStage();const commit=()=>{if(disposed||request!==entryRequest)return;entryTimer=0;cover.classList.add("hidden");app.classList.remove("cover-open","is-unsealing");app.classList.add("archive-revealed");if(app.dataset.view==="origins")originTitle.focus({preventScroll:true});cover.removeAttribute("aria-busy");root.dataset.openingEntry="ready";entered=true;coverButton.disabled=false;coverButton.textContent=submitOpening59.locked?"查看角色":"继续创建";lastEmbedHeight=0;syncEmbedHeight();};entryFrame=requestAnimationFrame(()=>{entryFrame=requestAnimationFrame(()=>{entryFrame=0;if(disposed||request!==entryRequest)return;if(!entered&&root.dataset.openingMotion!=="paused"){app.classList.add("is-unsealing");entryTimer=setTimeout(commit,700)}else commit()})})}stageButton.addEventListener("click",closeStage);document.addEventListener("ae-created",()=>{for(const b of document.querySelectorAll(".abtn-ai"))b.disabled=true;closeStage()});coverButton.addEventListener("click",event=>{event.preventDefault();event.stopImmediatePropagation();if(root.dataset.openingEntry==="revealing")return;beginCoverEntry()},{capture:true});document.addEventListener("keydown",parentKey);function refresh(){if(disposed||document.body.classList.contains('playing111'))return;const active=[...pages.children].findIndex(page=>page.classList.contains("active"));const chapter=Math.max(0,active);const race=read("c-race")==="自定义"?read("c-custom-race")||"自定义血脉":read("c-race");const heritage=heritageFor(race);root.dataset.openingHeritage=heritage;const activeScene=chapterScenes[chapter];if(editing&&activeScene!==activeSceneSeen){activeSceneSeen=activeScene;switchScene(activeScene)}if(active!==activePageSeen){activePageSeen=active;root.style.setProperty("--chapter-index",String(chapter));root.dataset.openingChapter=["identity","attributes","lore","skills","gear"][chapter];root.dataset.openingWeather=chapterWeather[chapter];footnote.textContent=sceneMoods[chapter];if(editing)window.scrollTo({top:0,behavior:"instant"})}syncOcean();syncWaterfall();document.querySelectorAll(".step-dot").forEach((dot,index)=>{if(index===active)dot.setAttribute("aria-current","step");else dot.removeAttribute("aria-current")});immediateModeButtons.forEach(button=>button.setAttribute("aria-pressed",String(button.classList.contains("active"))));const displayName=read("c-name");name.textContent=!displayName||displayName==="名字"?"尚未署名":displayName;role.textContent=[race,read("c-combat-class")].filter(Boolean).join(" · ");prologueRefresh(chapter);const values=[read("c-level")||"1",race,read("c-camp")||"无",read("c-major-region")||read("c-geo-location")];values.forEach((value,index)=>factValues[index].textContent=value);refreshLore();catalogControllers.forEach(controller=>controller.update());document.querySelectorAll(".attribute-control").forEach(control=>{const label=control.querySelector("label");const range=control.querySelector("input[type=range]");const number=control.querySelector("input[type=number]");const path=attributePaths[label?.textContent.trim()];if(path&&!label.querySelector(".attribute-engraving"))label.prepend(engraving(path,"attribute-engraving"));if(label&&range)range.setAttribute("aria-label",label.textContent.trim());if(range){const low=Number(range.min)||0;const high=Number(range.max)||100;const progress=high>low?Math.max(0,Math.min(100,(Number(range.value)-low)/(high-low)*100)):0;range.style.setProperty("--allocation-progress",progress+"%")}if(label&&number){label.htmlFor=number.id;number.setAttribute("aria-label",label.textContent.trim()+"数值")}})}let refreshFrame=0;function queueRefresh(){if(disposed||refreshFrame)return;refreshFrame=requestAnimationFrame(()=>{refreshFrame=0;refresh()})}const observer=new MutationObserver(queueRefresh);[...pages.children].forEach(page=>observer.observe(page,{attributes:true,attributeFilter:["class"]}));observer.observe(document.getElementById("group-real-id"),{attributes:true,attributeFilter:["style"]});const vitalObserver=new MutationObserver(()=>{["hp","mp"].forEach(key=>{const maximum=Number(document.getElementById(key+"-max")?.textContent);document.querySelector("."+key+"-unit")?.classList.toggle("resource-empty",!Number.isFinite(maximum)||maximum<=0)})});["hp-max","mp-max"].forEach(id=>vitalObserver.observe(document.getElementById(id),{childList:true,characterData:true,subtree:true}));// Run inside the existing stage. Never maintain a second copy of the character data.
+ function selectModeImmediately(event){const button=event.currentTarget;if(button.disabled)return;event.preventDefault();event.stopImmediatePropagation();if(button.classList.contains("active"))return;chooseMode111(button.id==="mode-player"?"玩家":"NPC");queueRefresh()}const immediateModeButtons=[...document.querySelectorAll("#mode-npc,#mode-player")];immediateModeButtons.forEach(button=>button.addEventListener("click",selectModeImmediately,{capture:true}));const actions=node("div","opening-stage-actions");const motionButton=node("button","motion-control");motionButton.type="button";const motionDemo=node("button","motion-demo","演示");motionDemo.type="button";motionDemo.setAttribute("aria-label","演示当前页动效，不改变填写");const motionMedia=window.matchMedia("(prefers-reduced-motion: reduce)");let motionPaused=false;function syncMotion(){const paused=motionPaused||motionMedia.matches;root.dataset.openingMotion=paused?"paused":"full";if(paused)app.querySelectorAll(".ui-settling").forEach(control=>control.classList.remove("ui-settling"));motionButton.disabled=motionMedia.matches;motionDemo.disabled=paused;motionButton.textContent=motionMedia.matches?"静态模式":paused?"动效：关":"动效：开";motionButton.setAttribute("aria-pressed",String(paused));motionButton.setAttribute("aria-label",motionMedia.matches?"系统已启用减少动态效果":paused?"开启环境动效":"关闭环境动效");syncOcean();syncWaterfall()}motionButton.addEventListener("click",()=>{motionPaused=!motionPaused;syncMotion()});motionDemo.addEventListener("click",()=>{const current=pages.querySelector(".page.active");current?.getAnimations({subtree:true}).filter(animation=>["archivePageIn","archiveFieldIn"].includes(animation.animationName)).forEach(animation=>{animation.currentTime=0;animation.play()})});motionMedia.addEventListener("change",syncMotion);syncMotion();const stageButton=node("button","stage-control","返回酒馆");stageButton.type="button";stageButton.setAttribute("aria-label","返回酒馆，保留当前填写");actions.append(motionButton,motionDemo,stageButton);document.querySelector(".creator-header").append(actions);const cover=document.getElementById("page-cover");const coverButton=document.getElementById("cover-enter");const coverWordmark=node("div","cover-wordmark");const coverTitle=cover.querySelector(".cover-title");const coverWording=coverTitle.textContent;coverTitle.setAttribute("aria-label",coverWording);coverTitle.replaceChildren(...Array.from(coverWording,letter=>node("span","cover-glyph",letter)));const coverEyebrow=cover.querySelector(".cover-eyebrow");coverEyebrow.textContent="艾尔德兰";coverEyebrow.before(coverWordmark);coverWordmark.append(cover.querySelector(".cover-crest"),coverEyebrow,coverTitle,cover.querySelector(".cover-underline"));[".cover-meta",".cover-sub",".cover-copy",".cover-hint"].forEach(selector=>{cover.querySelector(selector).hidden=true});let frame,host;try{frame=window.frameElement;host=frame?.ownerDocument}catch(_){}let opened=false,entered=false,editing=false;let entryRequest=0,entryFrame=0,entryTimer=0;let oldStyle,oldPopover,oldHostOverflow;let presentationStyle;const parentKey=event=>{if(!editing||event.key!=="Escape"||document.querySelector("dialog[open]"))return;if(app.dataset.view==="origins"){event.preventDefault();closeStage();return;}if(app.classList.contains("is-unsealing"))return;if(host?.querySelector("dialog[open]"))return;event.preventDefault();closeStage()};const stageCss='[data-opening-stage="open"]{position:fixed!important;inset:0!important;display:block!important;width:100vw!important;max-width:none!important;min-width:0!important;height:100dvh!important;min-height:0!important;max-height:100dvh!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;box-sizing:border-box!important;overflow:auto!important;background:#131410!important;opacity:1!important;transform:none!important;box-shadow:0 0 0 100vmax #131410!important}[data-opening-stage="open"]::backdrop{background:#131410;pointer-events:auto}';function openStage(){if(editing)return;editing=true;root.dataset.openingMode="creating";document.querySelector("[data-opening-webfonts]")?.setAttribute("media","all");activeSceneSeen="";refresh();app.classList.remove("archive-paused");app.classList.add("creation-active");if(entered&&cover.classList.contains("hidden")){app.classList.remove("cover-open")}if(window.__AIR_EMBEDDED_STAGE__){root.classList.add("stage-open");return;}if(!frame||!host||typeof frame.showPopover!=="function")return;const priorStyle=frame.getAttribute("style");const priorPopover=frame.getAttribute("popover");const overflow=host.body.style.overflow;const style=host.createElement("style");style.textContent=stageCss;try{host.head.append(style);frame.setAttribute("popover","manual");frame.dataset.openingStage="open";frame.showPopover();oldStyle=priorStyle;oldPopover=priorPopover;oldHostOverflow=overflow;presentationStyle=style;opened=true;host.body.style.overflow="hidden";root.classList.add("stage-open");host.addEventListener("keydown",parentKey);window.scrollTo({top:0,behavior:"instant"});requestAnimationFrame(syncEmbedHeight)}catch(_){try{if(frame.matches(":popover-open"))frame.hidePopover()}catch(_){}delete frame.dataset.openingStage;if(priorPopover===null)frame.removeAttribute("popover");else frame.setAttribute("popover",priorPopover);style.remove()}}function closeStage(){if(editing&&!disposed)session149.exit();game111?.leave();app.classList.remove('advanced111');cancelCoverEntry();if(!editing&&!opened)return;editing=false;root.classList.remove("stage-open");root.dataset.openingMode="cover";cancelNextScene();sceneRequest++;sceneNotice.hidden=true;if(opened){opened=false;root.classList.remove("stage-open");try{if(frame.matches(":popover-open"))frame.hidePopover()}catch(_){}delete frame.dataset.openingStage;if(oldPopover===null)frame.removeAttribute("popover");else frame.setAttribute("popover",oldPopover);if(oldStyle===null)frame.removeAttribute("style");else frame.setAttribute("style",oldStyle);presentationStyle?.remove();host.body.style.overflow=oldHostOverflow;host.removeEventListener("keydown",parentKey)}app.classList.remove("creation-active","is-unsealing");app.classList.add("cover-open","archive-paused");cover.classList.remove("hidden");coverButton.disabled=false;coverButton.textContent=submitOpening59.locked?"查看角色":"继续创建";if(!disposed){refresh();lastEmbedHeight=0;syncEmbedHeight();requestAnimationFrame(()=>coverButton.focus({preventScroll:true}))}}function cancelCoverEntry(){entryRequest++;cancelAnimationFrame(entryFrame);clearTimeout(entryTimer);root.dataset.openingEntry="idle";app.classList.remove("is-unsealing");cover.removeAttribute("aria-busy");coverButton.disabled=false}function beginCoverEntry(){if(disposed||!session149.manual())return;cancelCoverEntry();const request=++entryRequest;root.dataset.openingEntry="revealing";cover.setAttribute("aria-busy","true");coverButton.disabled=true;coverButton.textContent="封印解除中";sceneNotice.hidden=true;showOrigins();openStage();const commit=()=>{if(disposed||request!==entryRequest)return;entryTimer=0;cover.classList.add("hidden");app.classList.remove("cover-open","is-unsealing");app.classList.add("archive-revealed");if(app.dataset.view==="origins")originTitle.focus({preventScroll:true});cover.removeAttribute("aria-busy");root.dataset.openingEntry="ready";entered=true;coverButton.disabled=false;coverButton.textContent=submitOpening59.locked?"查看角色":"继续创建";lastEmbedHeight=0;syncEmbedHeight();};entryFrame=requestAnimationFrame(()=>{entryFrame=requestAnimationFrame(()=>{entryFrame=0;if(disposed||request!==entryRequest)return;if(!entered&&root.dataset.openingMotion!=="paused"){app.classList.add("is-unsealing");entryTimer=setTimeout(commit,700)}else commit()})})}stageButton.addEventListener("click",closeStage);document.addEventListener("ae-created",()=>{for(const b of document.querySelectorAll(".abtn-ai"))b.disabled=true;closeStage()});coverButton.addEventListener("click",event=>{event.preventDefault();event.stopImmediatePropagation();if(root.dataset.openingEntry==="revealing")return;beginCoverEntry()},{capture:true});document.addEventListener("keydown",parentKey);function refresh(){if(disposed||document.body.classList.contains('playing111'))return;const active=[...pages.children].findIndex(page=>page.classList.contains("active"));const chapter=Math.max(0,active);const race=read("c-race")==="自定义"?read("c-custom-race")||"自定义血脉":read("c-race");const heritage=heritageFor(race);root.dataset.openingHeritage=heritage;const activeScene=chapterScenes[chapter];if(editing&&activeScene!==activeSceneSeen){activeSceneSeen=activeScene;switchScene(activeScene)}if(active!==activePageSeen){activePageSeen=active;root.style.setProperty("--chapter-index",String(chapter));root.dataset.openingChapter=["identity","attributes","lore","skills","gear"][chapter];root.dataset.openingWeather=chapterWeather[chapter];footnote.textContent=sceneMoods[chapter];if(editing)window.scrollTo({top:0,behavior:"instant"})}syncOcean();syncWaterfall();document.querySelectorAll(".step-dot").forEach((dot,index)=>{if(index===active)dot.setAttribute("aria-current","step");else dot.removeAttribute("aria-current")});immediateModeButtons.forEach(button=>button.setAttribute("aria-pressed",String(button.classList.contains("active"))));const displayName=read("c-name");name.textContent=!displayName||displayName==="名字"?"尚未署名":displayName;role.textContent=[race,read("c-combat-class")].filter(Boolean).join(" · ");prologueRefresh(chapter);const values=[read("c-level")||"1",race,read("c-camp")||"无",read("c-major-region")||read("c-geo-location")];values.forEach((value,index)=>factValues[index].textContent=value);refreshLore();catalogControllers.forEach(controller=>controller.update());document.querySelectorAll(".attribute-control").forEach(control=>{const label=control.querySelector("label");const range=control.querySelector("input[type=range]");const number=control.querySelector("input[type=number]");const path=attributePaths[label?.textContent.trim()];if(path&&!label.querySelector(".attribute-engraving"))label.prepend(engraving(path,"attribute-engraving"));if(label&&range)range.setAttribute("aria-label",label.textContent.trim());if(range){const low=Number(range.min)||0;const high=Number(range.max)||100;const progress=high>low?Math.max(0,Math.min(100,(Number(range.value)-low)/(high-low)*100)):0;range.style.setProperty("--allocation-progress",progress+"%")}if(label&&number){label.htmlFor=number.id;number.setAttribute("aria-label",label.textContent.trim()+"数值")}})}let refreshFrame=0;function queueRefresh(){if(disposed||refreshFrame)return;refreshFrame=requestAnimationFrame(()=>{refreshFrame=0;refresh()})}const observer=new MutationObserver(queueRefresh);[...pages.children].forEach(page=>observer.observe(page,{attributes:true,attributeFilter:["class"]}));observer.observe(document.getElementById("group-real-id"),{attributes:true,attributeFilter:["style"]});const vitalObserver=new MutationObserver(()=>{["hp","mp"].forEach(key=>{const maximum=Number(document.getElementById(key+"-max")?.textContent);document.querySelector("."+key+"-unit")?.classList.toggle("resource-empty",!Number.isFinite(maximum)||maximum<=0)})});["hp-max","mp-max"].forEach(id=>vitalObserver.observe(document.getElementById(id),{childList:true,characterData:true,subtree:true}));// Run inside the existing stage. Never maintain a second copy of the character data.
 // The existing form fields are also the save format. No parallel calendar state.
 function calendar107(doc, check, resize) {
   function calendar113(){
@@ -4345,14 +4426,33 @@ function mountJourney111() {
  node111.addEventListener('click',handle);sheet.addEventListener('click',handle);
  backToOrigins.onclick=showOrigins;
  document.addEventListener('keydown',e=>{if(active&&e.key==='Escape'&&!document.querySelector('dialog[open]')){e.preventDefault();e.stopImmediatePropagation();if(dock119)finish119();else{leave();showOrigins()}}},true);
- matchingPortrait121=model121;return {enter,leave};
+ function draft149(){
+ if(!active)return;
+ const data=getCurrentData(true);
+ const gear=[...document.querySelectorAll('.wpn-entry,.amr-entry')].map(el=>el.dataset.starter);
+ const date=sheet.open&&id('day111')?[Number(!id('year111').disabled),id('year111').value,id('day111').value,id('clock111').value]:null;
+ const part=node111.querySelector('.switch119 [aria-pressed="true"]')?.dataset.do;
+ return {data,gear,fast,step,skillTab,date,editor:node111.dataset.editing,part};
+}
+function resume149(d){
+ const gear=document.querySelectorAll('.wpn-entry,.amr-entry');
+ d.gear.forEach((v,i)=>{if(v)gear[i].dataset.starter=v});
+ skillTab=d.skillTab;
+ enter(d.fast,d.step);
+ if(d.editor!=null)edit(Number(d.editor),d.part?Number(d.part.slice(5)):null);
+ if(d.date){
+  calendar();setEra(d.date[0]);
+  ['year111','day111','clock111'].forEach((k,i)=>id(k).value=d.date[i+1]);
+ }
+}
+matchingPortrait121=model121;return {enter,leave,draft149,resume149};
 }
 
 
 let game111;
-function openEditor(short){
+function openEditor(short,draft){
  origins.hidden=true;setRoute(short);app.dataset.view='full';activeSceneSeen='';goToPage(0);refresh();
- game111??=mountJourney111();game111.enter(short);window.scrollTo(0,0);
+ game111??=mountJourney111();if(draft)game111.resume149(draft);else game111.enter(short);window.scrollTo(0,0);
 }
 for(const choice of choices)choice.onclick=()=>setRoute(choice.dataset.route==='quick');
 for(const path of origins.querySelectorAll('[data-origin]'))path.onclick=()=>{
@@ -4453,13 +4553,12 @@ function start119(){
  if(disposed||editing||entered||document.body.dataset.airPaused==='true')return;
  const ctx=window.parent.SillyTavern?.getContext?.();
  if(!ctx?.chat?.length){if(!disposed&&performance.now()-start147<2500)entryFrame147=requestAnimationFrame(start119);return;}
- if(ctx.chat.length!==1||ctx.chat[0].is_user)return;
- if(frame?.closest('[hidden]')||host?.querySelector('[data-opening-stage="open"]'))return;
- if(ctx?.chat?.[0]&&host){
-  const seen=host.__aelOpening147??=new WeakMap();
-  const key=window.parent.SillyTavern?.getCurrentChatId?.()??ctx.chatId??'';
-  if(seen.get(ctx.chat[0])===key)return;
-  seen.set(ctx.chat[0],key);
+ if(!session149.auto(ctx)||frame?.closest("[hidden]"))return;
+ const readerOpen=window.parent.__AEU_IMMERSIVE_READER__?.opened;
+ if(window.__AIR_EMBEDDED_STAGE__?readerOpen===false:readerOpen)return;
+ if(host?.querySelector('[data-opening-stage="open"]')){
+  if(performance.now()-start147<2500)entryFrame147=requestAnimationFrame(start119);
+  return;
  }
  // 复用原始的舞台与返回逻辑，不要求浏览器进入系统全屏。
  cover.classList.add('hidden');
@@ -4468,9 +4567,19 @@ function start119(){
  entered=true;
  root.dataset.openingEntry='ready';
  showOrigins();openStage();
+ const d=session149.take();
+ if(d?.data){
+  modeDrafts111.set(d.data.playMode,d.data);chooseMode111(d.data.playMode);openEditor(d.fast,d);
+ }else if(d?.fast)setRoute(true);
 }
 const stopCover149=watchCover149("/aelderan-opening/149/cover.add66bdb606d256f.webp");const start147=performance.now();entryFrame147=requestAnimationFrame(start119);
+ if(window.__AIR_EMBEDDED_STAGE__)document.addEventListener('visibilitychange',start119);
 
+window.addEventListener("pagehide",event=>{
+ document.removeEventListener('visibilitychange',start119);
+ if(!event.persisted&&editing&&!submitOpening59.locked&&document.body.dataset.airPaused!=='true')
+  session149.keep(()=>game111?.draft149()||(quick?{fast:true}:null));
+},{once:true});
 window.addEventListener("pagehide",()=>{disposed=true;stopCover149();for(const x of sceneLoads.values())x.cancel();cancelAnimationFrame(entryFrame147);cancelNextScene();closeStage();observer.disconnect();vitalObserver.disconnect();agilityObserver.disconnect();headerObserver?.disconnect();catalogControllers.forEach(controller=>controller.observer.disconnect());cancelAnimationFrame(refreshFrame);cancelAnimationFrame(sceneEnterFrame);cancelAnimationFrame(oceanFrame);clearTimeout(sceneCommitTimer);cancelAnimationFrame(waterfallFrame);waterfallAssetRequest++;sceneRequest++;sceneRetry.removeEventListener("click",retryScene);sceneNotice.remove();document.removeEventListener("keydown",parentKey);window.removeEventListener("focus",queueRefresh);motionMedia.removeEventListener("change",syncMotion);app.removeEventListener("change",showControlFeedback);app.removeEventListener("animationend",clearControlFeedback);immediateModeButtons.forEach(button=>button.removeEventListener("click",selectModeImmediately,true));document.removeEventListener("visibilitychange",syncSceneVisibility);sceneViewport.removeEventListener("change",prepareResponsiveScenes)},{once:true})})();(()=>{const doc=document,host=window.parent||window,cover=doc.querySelector("#cover-enter");if(!cover)return;const trigger=doc.createElement("button");trigger.type="button";trigger.className="opening-workshop-trigger";trigger.setAttribute("aria-label","扩展内容");trigger.textContent="扩展内容";trigger.setAttribute("aria-haspopup","dialog");cover.after(trigger);const dialog=doc.createElement("dialog");dialog.className="opening-workshop-dialog";dialog.setAttribute("aria-labelledby","opening-workshop-title");dialog.innerHTML='<header><div><small>AELDERAN · WORKSHOP</small><h2 id="opening-workshop-title">扩展内容</h2></div><button type="button" data-op-workshop-close aria-label="关闭扩展内容">×</button></header><p class="opening-workshop-intro">为艾尔德兰增添人物、地点与故事。你可以直接启程，也可以先到工坊挑选内容。</p><p class="opening-workshop-scope">当前扩展按角色共用，同一角色的其他聊天也可能读取；本页不会自动安装或启用作品。</p><div data-op-workshop-list role="status">正在读取已安装内容……</div><footer><button type="button" data-op-workshop-close>返回封面</button><button type="button" data-op-workshop-open>前往工坊</button></footer><p class="opening-workshop-note" data-op-workshop-note></p>';doc.body.append(dialog);let request=0;const helper=name=>{try{return typeof window[name]==="function"?window[name]:host.TavernHelper?.[name]}catch{return null}};async function refresh(){const token=++request,list=dialog.querySelector("[data-op-workshop-list]");list.replaceChildren();list.textContent="正在读取已安装内容……";try{const names=helper("getCharWorldbookNames"),read=helper("getWorldbook");if(!names||!read)throw Error("可在工坊中查看和管理已安装作品。");const binding=await names("current"),books=(binding.additional||[]).filter(n=>n.startsWith("第四天灾扩展-")),groups=new Map;for(const name of books){const entries=await read(name);if(token!==request||!dialog.open)return;for(const entry of entries){const meta=entry.extra?.fourthDisasterWorkshop;if(!meta)continue;const key=name+"|"+meta.packageId;if(!groups.has(key))groups.set(key,{title:meta.title||entry.name,total:0,enabled:0});const g=groups.get(key);g.total++;if(entry.enabled)g.enabled++}}if(token!==request||!dialog.open)return;list.replaceChildren();if(!groups.size){const p=doc.createElement("p");p.className="opening-workshop-empty";p.textContent="尚无已安装的工坊作品，可以直接继续原有世界。";list.append(p);return}for(const g of groups.values()){const row=doc.createElement("div");row.className="opening-workshop-row";const title=doc.createElement("strong"),state=doc.createElement("span");title.textContent=g.title;state.textContent=g.enabled?"已启用 "+g.enabled+" / "+g.total+" 条":"已安装 · 未启用";row.dataset.enabled=String(g.enabled>0);row.append(title,state);list.append(row)}}catch(e){if(token===request&&dialog.open)list.textContent=e.message||"暂时无法读取，请在工坊中查看。"}}trigger.addEventListener("click",()=>{dialog.querySelector("[data-op-workshop-note]").textContent="";dialog.showModal();refresh()});dialog.addEventListener("click",event=>{if(event.target.closest("[data-op-workshop-close]"))dialog.close();if(event.target===dialog){const r=dialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)dialog.close()}});dialog.querySelector("[data-op-workshop-open]").addEventListener("click",()=>{try{const reader=host.__AEU_IMMERSIVE_READER__;if(reader?.opened&&typeof reader.openWorkshop==="function"){if(reader.openWorkshop()){dialog.close();return}}const workshop=host.__FOURTH_WORKSHOP__,panel=host.document.getElementById("aelderan-unified-shell");if(!workshop?.open||!panel)throw Error("请先在酒馆助手中启用本地创意工坊脚本，再从这里进入。");if(panel.hidden)host.document.getElementById("aeu-launcher")?.click();workshop.open();dialog.close()}catch(e){dialog.querySelector("[data-op-workshop-note]").textContent=e.message||"工坊暂未准备好。"}});dialog.addEventListener("close",()=>{request++;trigger.focus({preventScroll:true})});window.addEventListener("pagehide",()=>{request++;dialog.remove()},{once:true})})();</script>
 </body>
 </html>

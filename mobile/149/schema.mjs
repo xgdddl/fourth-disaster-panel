@@ -2222,6 +2222,26 @@ function unsafeBoard149(note){
  return /缺食|缺眠|断粮|缺粮|挨饿|饥饿|空腹|绝食|禁食|漏餐|没吃|未吃|少吃|未饱|没饱|无食|无饭|没饭|未进食|囚禁|囚牢|被俘|监禁|关押|未睡|没睡|失眠|通宵/.test(facts)||
   /计划|打算|听说|据说|预算|报价|他人|别人|只吃|(?:只|仅|共|吃足|吃饱)(?:一|1)(?:餐|顿)|(?:没能|未能|没有|未|并非|不是|不曾|不能|无法)(?:全程|每日|每天|正常|按时|吃|用餐|食宿|供餐|睡)/.test(facts);
 }
+function boardDays149(note){
+ const m=note.match(/(?<![第月一二三四五六七八九十两\d])([一二三四五六七八九十两]|\d+)(周|天|日)[^，；。]{0,28}?(?:早中晚吃足|三餐(?:都|按时)?吃饱|吃饱三餐|吃足睡好|吃[饱足]睡足|按时作息)/);
+ if(!m)return 0;
+ return (Number(m[1])||'零一二三四五六七八九十'.indexOf(m[1].replace('两','二')))*(m[2]==='周'?7:1);
+}
+function mergeBoard149(list,elapsed,actions,note,fought){
+ if(elapsed<2880||fought||!list.some(x=>x.skip==='食宿正常')||list.filter(x=>x.skip).length!==1||
+    list.some(x=>x.combat||x.dates)||unsafeBoard149(actions+'，'+note))return;
+ const spent=list.reduce((n,x)=>n+(x.minutes||0),0),remaining=elapsed%1440;
+ if(spent>elapsed||spent<=remaining)return;
+ const days=boardDays149(note);
+ if(days?days!==Math.floor(elapsed/1440):!/(?:全程|每日|每天|全段)(?:都|按时)?(?:吃足|吃饱|三餐正常|三餐吃饱|饮食起居正常|食宿正常|按时吃饭)/.test(note))return;
+ let duplicate=spent-remaining;
+ for(let i=list.length-1;i>=0&&duplicate;i--){
+  const x=list[i];
+  if(x.type!=='日常'||!x.minutes)continue;
+  const overlap=Math.min(duplicate,x.minutes);
+  x.minutes-=overlap;duplicate-=overlap;
+ }
+}
 function routineBoard149(actions,note,list,from,elapsed,gap,fought){
  if(gap<=0||elapsed<480||fought||!/^(?:全程)?食宿正常(?:[，,、；;→。]|$)/.test(actions)||
     list.slice(1).some(x=>x.skip||x.dates||x.combat)||unsafeBoard149(actions+'，'+note))return 0;
@@ -2238,10 +2258,11 @@ function routineBoard149(actions,note,list,from,elapsed,gap,fought){
   }
  }
  // 有日数的供餐，须覆盖整个跨度。完整天数之外的早饭要有独立的收尾依据。
- const span=note.match(/(?<![第月一二三四五六七八九十两\d])([一二三四五六七八九十两]|\d+)(周|天|日)[^，；。]{0,28}?(?:早中晚吃足|三餐(?:都|按时)?吃饱|吃足睡好|吃饱睡足|按时作息)/);
- if(span){
-  const count=(Number(span[1])||'零一二三四五六七八九十'.indexOf(span[1].replace('两','二')))*(span[2]==='周'?7:1);
-  const finish=cal113.unpack(cal113.absolute(from)+elapsed).天数;
+ const count=boardDays149(note);
+ if(count){
+  const until=cal113.unpack(cal113.absolute(from)+elapsed),finish=until.天数;
+  // 只把纪要明确写明、且日期吻合的最后一顿算入收尾，早饭不能延伸至晚上。
+  if(count===days&&cal113.clock(until.时钟)<=720&&new RegExp('(?:^|[^0-9])'+cal113.date(finish)+'(?:清晨|早晨|晨|早上)[^，；。]{0,38}(?:吃(?:过|完|了)?早饭|吃完早餐)').test(note))return gap;
   if(count===Math.ceil(elapsed/1440)||count===days&&new RegExp('至第'+finish+'天(?:早饭|早餐)后').test(note))return gap;
   return 0;
  }
@@ -2435,6 +2456,7 @@ function apply(hero,old,prior,elapsed,actions='',from,fought,note149=''){
     used.set(key,n);
     if(value)feed(value*units);
   }
+  mergeBoard149(list,elapsed,actions,note149,fought);
   let spent=list.reduce((s,x)=>s+(x.minutes||0),0);
   if(spent>elapsed){
     const other=spent-list.reduce((n,x)=>n+(x.type==='日常'?x.minutes:0),0);
