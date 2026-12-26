@@ -575,7 +575,7 @@ function publish(w,old,sheet){
    const start=performance.now(),w=world();
    if(w?.连续存档?.冲突)return;
    const seed=c.chatId||'';
-   const fresh129=chat.length===2&&!before.世界数据._编年;
+   const fresh129=!before.世界数据._编年;
    if(fresh129)before=engine.project129(before,seed,w);
    const scene=host.__AEU_SCAN_MEETING_107__?.(chat,seed,w);
    const opening=chat.length===2&&(!before.主角面板?.姓名||before.主角面板.姓名==='未命名');
@@ -1259,10 +1259,10 @@ const after={...source113,世界数据:{...source113.世界数据,世界时间:a
  return {southern,governance,northern,march,scenes,explain};
 })({"north":{"name":"血蹄部落联盟","center":"血蹄王城","council":214,"places":["血蹄王城","力量之厅","裂蹄营地","裂石堡","霜狼村","先祖之柱","雪蹄村","风嚎哨站","碎骨码头"],"chief":"格拉克·血蹄","challenger":"塔穆尔·血蹄","scout":"科伦·血蹄","keeper":"罗斯塔","canvass":{"day":186,"branches":{"pledge":[42,"战团拿出压在库里的武具，两处营地愿意听一听换帅的提案。"],"thin":[58,"战团许出的物资迟迟未到，各营派人到城里追问。"]}},"eve":{"branches":{"chief":[36,"祖祠一带发生冲突，亲卫正在查点当夜的哨位。"],"keeper":[29,"档案馆小屋传出打斗声，年轻萨满赶来守住物资名册。"],"quiet":[35,"换岗的哨兵平安交班。有人把一件没有徽记的旧物退了回去。"]}},"command":{"branches":{"take":[24,"战时号令改由血蹄战团统筹。各营照新令重新领取口粮，氏族世袭没有在会上改写。"],"hold":[55,"会议保留大酋长的统兵权，血蹄战士仍打头阵。"],"vacant":[28,"战时统兵席暂缺，各氏族先管自己的兵，军需各领各的。"]}},"routes":{"day":228,"branches":{"flank":[30,"霜狼斥候先出发，裂石步兵准备跟进，沿途驿站不再往外租马。"],"siege":[25,"裂石获准分兵前往鸦巢方向，王城的补给车开始分装两路用的铁料。"],"passage":[45,"军队给灰鬃迁徙队留出通道，裂蹄牛和载着幼崽的车先过山口。"]}}},"player":{"name":"半包盐","group":"折返线","city":"光辉之城","start":137,"action":169,"settle":179,"account":192,"routes":{"relief":[38,"把队伍的驮马借给救济站","驮队按约回来，欠下的马料钱还没还清。","救济站愿意再借车给他们，马行却要先收押金。"],"broker":[21,"用公会的现钱低价收旧粮券","收券挣到了差价，也得罪了被拒兑的街坊。","马行肯赊账，旧街的铺子却不肯再替他们代售。"],"witness":[35,"放弃当晚的副本首通，护送两名抄写员比对账页","两本账的出入公示后，公会丢了首通，换来几名证人的信任。","抄写员愿意再帮他们辨认公文，同队的速通玩家另组了队。"]},"rival":"钟楼下队","later":219}},day,area,pilot.fraction,{"depot":["借出的马车","折返线让出了押运马车，救济站多收了一车药草。马行要求下一趟先付押金。"],"resell":["一张券两种价","折返线在市集转卖旧券，几家店开始拒收没有原始签印的票据。"],"testify":["空出来的首通位","折返线抽人去核对账页，原定的首通队只好重新招募。"],"drift":["没人赴约","钟楼下队在约定的副本门前等到关门，随后把空出的名额公开招募。"],"guide":["公开的近路","钟楼下队把绕开断桥的路线贴到公会墙上，后来者不必再向带路人付钱。"],"audit":["验券长桌","钟楼下队出钱补差额，用回收来的旧券比对签印。几家铺子愿意参与公开核账。"],"toll":["按趟收费","钟楼下队包下两辆驮车，按趟收运费。有人付不起，只好等教区的免费车。"],"pass":["雪地上的路标","灰线邮局把探过的雪道标给迁徙队，车队能绕过最窄的山口。"],"sell":["皮纸上的捷径","灰线邮局把地图卖给了军需商，驿站可以照图发货，普通旅人只看得到价目。"],"loss":["断在雪里的绳","勘路队折损了驮具，灰线邮局先退了预付款。排队等消息的商旅另找向导。"],"pair":["公会墙上的联名","折返线和钟楼下队把两家公会的押运时刻写在同一张告示上，空位先让给救济站。"],"split":["分开的招募榜","两家公会各自招人，不再共用发车名单。新来的玩家在两张招募纸之间比价。"]},legacy);
   const events=(function events129(day,area,proof){
- const hours={night:[29,20,22],council:[30,9,12],rite:[31,9,33]};
+ const hours={night:[29,20,27],council:[30,9,12],rite:[31,9,33]};
  function phase(state,event){
    const [d,start,end]=hours[event],n=day(state);
-   if(event==='rite'&&n===d+1)return Number(state.世界数据.世界时间.时钟.split(':')[0])<9?'open':'due';
+   if(end>24&&n===d+1)return Number(state.世界数据.世界时间.时钟.split(':')[0])<end-24?'open':'due';
 if(n!==d)return n>d?'past':'before';
    const h=Number(state.世界数据.世界时间.时钟.split(':')[0]);
    return h<start?'before':h<end?'open':'due';
@@ -1478,7 +1478,7 @@ if(n!==d)return n>d?'past':'before';
      return ids.length?['【'+registry[prefix]+'｜'+title+'】'+ids.map(id=>number(id)+' '+labels[id]).join('，')]:[];
    });
    return (text||'\n【仅供本轮变量结算】确证时在 JSONPatch 末尾追加 {"op":"insert","path":"/世界数据/编年回执","value":{"编号":"连续原句"}}。')+
-    '\n按同一事件下成立的子编号填连续原句。仅报可核实的变化，未定不报结局。上楼待核可补。\n'+menu.join('\n');
+    '\n按同一事件下成立的子编号摘录一句含人名和结果的正文原话（4至128字），不复制整段。交锋未完须有正在交手的证据。仅报可核实的变化，未定不报结局。上楼待核可补。\n'+menu.join('\n');
  }
  const uncertain=/据说|听说|传言|谣言|流言|误传|传闻|谎报|谎称|假如|如果|倘若|可能|打算|企图|计划|猜测|并非|并未|不曾|未能|没有|尚未证实|未遂|差点|险些|即将|声称|自称|[?？]/;
  function evidence(q,story){
@@ -1639,7 +1639,7 @@ if(n!==d)return n>d?'past':'before';
      const roles=[['哈拉克·霜狼','在意骑兵军械'],['凯恩·裂石','争取锻造和军备'],['赫隆迪尔·灰鬃','争取南方牧场']].filter(([name])=>!expired(r,name));
      const actor=roles[(r.seed>>>0)%roles.length];
      const participants=[add(chief,'力保联盟'),add(rival,'争取军权，撤哨令可能被查出'),!b.前夜&&!b.放弃&&add('科伦·血蹄','追问家人死因，可收刀或倒戈'),actor&&add(...actor)];
-     parts.push(head('N')+participants.filter(Boolean).join('。')+'。各部按证据和利益选择参战、救人或观望，可互相揭发、遭反杀。'+
+     parts.push(head('N')+participants.filter(Boolean).join('。')+'。各部按证据和利益选择参战、救人或观望，可互相揭发、遭反杀。'+(!b.前夜&&!b.放弃&&events.phase(s,'night')==='open'?'今夜换岗，潜伏和反制都可改变局势。近处接触依现场应变，交手按一回合处理。':'')+
        (b.前夜?'沿用袭击结果，不重演。':'交手先结算实际攻防。')+(b.揭发?'撤哨主使已公开暴露。':'未查明不得泄露幕后。')+'遇袭、死亡、掌兵、继位分开判断。');
    }
    if(local(s,'rat')&&!r.四域?.政局&&(r.交锋?.rat||!r.四域?.实验室&&d>=33&&d<=53||d>=165&&d<=170)){
@@ -2935,7 +2935,7 @@ picks.sort((a,b)=>b.score-a.score||stable(seed+now+a.id)-stable(seed+now+b.id));
     if(!date||date<day(before)||!story||!plan)return;
     const record=JSON.parse(JSON.stringify(before.世界数据._编年||{}));
     if(season.modern(before))record.纪年版=126;
-    if(plan.newStart&&!before.世界数据._编年)record.首月版=129;
+    if(!before.世界数据._编年)record.首月版=129;
     if(record.首月版)observed129(record,sheet(before),story);
     claims=claims.map(([k,v])=>[front143.internal(k),v]);
 const confirmed=legacy.resolve(record,after,date,story,plan,claims),rejected=[];
