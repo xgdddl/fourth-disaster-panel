@@ -1345,7 +1345,7 @@ if(n!==d)return n>d?'past':'before';
    }else if(local.stage.startsWith('域')){
      if(facts.some(q=>/鸦巢|飞行|航道|索桥|升降|过桥|敞桥|塔群|起降|精炼|炉子|矿道|断桥|换班|撤离|施药|矿工|骑士|停火|飞艇|铁驭|护送|共振|领药|军服|转运|栈道|试灯|灯光|工人|试飞/.test(q)))mark(key);
    }else if(local.stage.startsWith('夜')){
-     const re={reversal:/(?:塔穆尔|血蹄战团).{0,9}(?:遇袭|遭袭)|袭击.{0,6}塔穆尔/,chief:/格拉克.{0,9}(?:遇袭|遭袭)|袭击.{0,7}格拉克/,keeper:/(?:罗斯塔|档案馆).{0,8}(?:遇袭|遭袭)|袭击.{0,6}罗斯塔/,quiet:/平安.{0,7}(?:换岗|交班|度过)|一夜无事/};
+     const re={reversal:/(?:塔穆尔|血蹄战团).{0,9}(?:遇袭|遭袭)|袭击.{0,6}塔穆尔/,chief:/格拉克.{0,9}(?:遇袭|遭袭)|袭击.{0,7}格拉克/,keeper:/(?:罗斯塔|档案馆).{0,8}(?:遇袭|遭袭)|袭击.{0,6}罗斯塔/,clash:/夜战|交手|冲突|夜袭/,quiet:/平安.{0,7}(?:换岗|交班|度过)|一夜无事/};
      if(facts.some(q=>re[record.血蹄?.前夜?.key]?.test(q)))mark(key);
    }else if(facts.some(q=>/逆流|失重|悬浮|倒流|升格|登神|疏散|驿骑|朝圣|军令|战旗|换岗|祖祠|哨音|调兵|营门|兵权|军械|领兵|统兵|战团|磨刀石|氏族/.test(q)))mark(key);
  }
@@ -1540,7 +1540,7 @@ if(n!==d)return n>d?'past':'before';
    if(accepted.has('G2'))a.受损=n;
    if(night||command||accepted.has('N5')){
      const b=r.血蹄??={};
-     if(night)b.前夜??=night;
+     if(night)b.前夜??=night.key==='quiet'&&b.目击夜战?{day:n,key:'clash',by:'现场'}:night;
      if(command)b.指挥??=command;
      if(accepted.has('N5'))b.揭发??=n;
    }
@@ -1554,7 +1554,10 @@ if(n!==d)return n>d?'past':'before';
      if(k==='rite'&&events.phase(s,'rite')==='before'||k==='night'&&events.phase(s,'night')==='before')continue;
      const active=accepted.has(codes[k][0]);
      const fought=(seen||last)&&fight.test(body)&&!/另一边|远方传来|听说|据说/.test(body);
-     const close=!finished.test(body)&&now-clock(before)<120;
+     if(k==='night'&&!r.血蹄?.前夜&&events.phase(before,'night')==='open'&&
+           (active||fought&&/伏击|遇袭|行刺|刺客|袭击|撤哨|暗哨/.test(body)&&/出刀|挥刀|挥剑|出手|交手|交战|反击|格挡|激战|中刀|斩伤|回合清算/.test(body)))
+         (r.血蹄??={}).目击夜战=n;
+      const close=!finished.test(body)&&now-clock(before)<120;
      if(close&&(active||fought||last&&!last.缓冲&&now-last.时刻<=30)){
        (r.交锋??={})[k]={时刻:now,缓冲:!active&&!fought};
      }
@@ -2008,7 +2011,7 @@ const records137=(function records137(day,area,fraction,proof){
      give('石梯',k.旧案证言&&ok.枢机在?'证词已到，审判官可以在两队面前改读首席的罪状，等候现场反应。':r.光辉.分歧.key==='war'?'教廷双方已在争夺救援通道，亲眼看到实际交锋才结算一回合。':'两边在救援线外对峙，仓库归属另议。');
    if(n>=41&&n<=120&&loc.includes('先祖之柱')&&!k.神迹证词&&r.光辉?.仪式&&['ascend','fail'].includes(r.光辉.仪式.key))
      give('商队','药车因南方灾情误期。萨满可派人找教廷见证人，带回可信证词再谈神迹。');
-   if(b.前夜&&n>=b.前夜.day&&n-b.前夜.day<=15&&loc.includes('血蹄王城'))give('善后',({reversal:'战团遇袭后可核对撤哨调令和幸存者证词。',chief:'祖祠遇袭后可追查当夜谁调开了守卫，已有定论就沿用。',keeper:'档案馆遇袭后可从幸存的副册查实损失，已有定论就沿用。',quiet:'平安换岗，撤哨的手令仍可追查。'})[b.前夜.key]);
+   if(b.前夜&&n>=b.前夜.day&&n-b.前夜.day<=15&&loc.includes('血蹄王城'))give('善后',({reversal:'战团遇袭后可核对撤哨调令和幸存者证词。',chief:'祖祠遇袭后可追查当夜谁调开了守卫，已有定论就沿用。',keeper:'档案馆遇袭后可从幸存的副册查实损失，已有定论就沿用。',clash:'夜里已经交过手，按亲历查人和损失，勿另造遇袭目标。',quiet:'平安换岗，撤哨的手令仍可追查。'})[b.前夜.key]);
    if(f.抵达?.key==='受阻'&&n<=160&&/血蹄王城|裂石堡|霜狼村/.test(loc))give('受阻','计划中的队伍没有按期抵达。沿实际补给、停战或回援情况处理，改道要有行动依据。');
  }
  return {scenes,obsolete,conditions,links};
@@ -2103,7 +2106,7 @@ const records137=(function records137(day,area,fraction,proof){
       if(night==='open')return;
     }
     if(record.首月版&&around(N.challenger,eve)&&!record.阵亡?.[N.challenger])w.reversal=a.揭发?65:10;
-    const key=actual?(actual.includes('格拉克')?'chief':'keeper'):resolved?'quiet':pick(seed,'刺刀之夜',w);
+    const key=actual?(actual.includes('格拉克')?'chief':'keeper'):a.目击夜战?'clash':resolved?'quiet':pick(seed,'刺刀之夜',w);
     a.前夜={day:eve,key};delete a.在场;
     const foe={chief:N.chief,keeper:N.keeper,reversal:N.challenger}[key];
     if(foe&&!actual&&!a.待决&&around(foe,eve))loss144.clash(record,after,story,'night',eve,'刺刀之夜',[foe,N.scout],0.24);
@@ -2321,6 +2324,7 @@ function siteReport131(value){
  switch(key){
   case 'chief':return immediate?'祖祠门前的拒马被撞断，换岗的亲卫把过路人分开查验。':'祖祠遇袭后，亲卫换班要由两营共同验印。';
   case 'keeper':return immediate?'档案馆的封柜破损，军需官暂停了几营的口粮发放。':'档案馆遇袭后，领粮还要带上本营留存的副册。';
+  case 'clash':return immediate?'几处岗哨正核验当夜的口令。':'各营交班须当面验印。';
   case 'quiet':return immediate?'换岗平安，收哨后几支商队才获准进城。':'各营沿用当夜互验旗信的做法。';
   default:return '';
  }
@@ -2328,7 +2332,7 @@ function siteReport131(value){
  function horde(r,d,capital){
    const a=r.血蹄||{},night=a.前夜,cmd=a.指挥;
    if(cmd&&cmd.day<=d){
-     const opening=night?.key==='reversal'?'刺刀之夜，塔穆尔一方遭到袭击。':night?.key==='chief'?'刺刀之夜，格拉克一方遭袭。':night?.key==='keeper'?'刺刀之夜，守着名册的罗斯塔一方遭袭。':night?.key==='quiet'?'王城在严密戒备中平安度过换岗之夜。':'血蹄王城已改定战时军令。';
+     const opening=night?.key==='reversal'?'刺刀之夜，塔穆尔一方遭到袭击。':night?.key==='chief'?'刺刀之夜，格拉克一方遭袭。':night?.key==='keeper'?'刺刀之夜，守着名册的罗斯塔一方遭袭。':night?.key==='clash'?'王城换岗期间发生过交火。':night?.key==='quiet'?'王城在严密戒备中平安度过换岗之夜。':'血蹄王城已改定战时军令。';
      const seat=r.继任?.战时统帅;
      const command=seat?(seat.姓名?'各部开始核对新统帅签发的调令。':'战时统兵席空缺，各营暂由本族指挥。'):{take:'塔穆尔一方的战团接过战时统兵权，各营须按新指挥体系调动。',hold:'大酋长一方保住战时兵权，各营照旧听令，战时戒备延续。',vacant:'统兵席悬空，各氏族各守本营，跨营商旅须分别求得担保。'}[cmd.key];
      const route={flank:'霜狼斥候已先行，驿站停租战马。',siege:'裂石接到往鸦巢分兵的军令，军械车分成两路。',passage:'山口先放迁徙的幼崽和牛群通行。'}[a.路线?.key];
@@ -2336,7 +2340,7 @@ function siteReport131(value){
      return ['李代桃僵',opening+command+(night?nightAftermath(night.key,d-night.day,capital):'')+(route||''),'定'+cmd.key+(a.路线?.key||'')];
    }
    if(night||a.在场||a.待决){
-     const facts={reversal:'血蹄战团遭袭，王城封锁了几处营门。',chief:'格拉克一方遭袭，亲卫收紧戒备。',keeper:'罗斯塔一方遭袭，萨满设法保住各营的军需名册。',quiet:'祖祠平安换岗，但战旗仍未交接，各营整夜待命。'};
+     const facts={reversal:'血蹄战团遭袭，王城封锁了几处营门。',chief:'格拉克一方遭袭，亲卫收紧戒备。',keeper:'罗斯塔一方遭袭，萨满设法保住各营的军需名册。',clash:'换岗期间发生过交战。',quiet:'祖祠平安换岗，但战旗仍未交接，各营整夜待命。'};
      return ['刺刀之夜',(capital&&facts[night?.key]||'王城夜号传遍各营，居民须认清本营的旗色才能进门。')+(capital&&night?nightAftermath(night.key,d-night.day,true):'')+'各部等待力量之厅定下统兵权。','夜'+(night?.key||'未定')];
    }
    if(d>=23)return ['刀锋下的火塘',capital?'各部战旗挤满力量之厅，祖祠加岗，入夜后连回家的住民也要凭营火暗号过街。':'各营更换哨音，猎户要在天黑前带家人归营，商队在岔路等待王城的新令。','急'];
@@ -2364,7 +2368,7 @@ function siteReport131(value){
  const outcome=human?humanNews:commandNews;
  const night=r.血蹄?.前夜;
  const past=human||!night?'':({
-   reversal:'塔穆尔一方遇袭',chief:'格拉克一方遇袭',keeper:'罗斯塔一方遇袭',quiet:'当夜平安换岗'
+   reversal:'塔穆尔一方遇袭',chief:'格拉克一方遇袭',keeper:'罗斯塔一方遇袭',clash:'王城换岗时发生冲突',quiet:'当夜平安换岗'
  })[night.key];
  const prefix=past?'公测第'+night.day+'日，'+past+'。':'';
  return {side,id:'传讯/'+(human?'光辉/':'血蹄/')+event.key,
@@ -2999,7 +3003,7 @@ const confirmed=legacy.resolve(record,after,date,story,plan,claims),rejected=[];
    return cityBrief;
  }
  return {northPage,current};
-})({"north":{"拉拢":{"pledge":["各营调拨","战团拿出压在库里的武具，两处营地愿意听一听换帅的提案。"],"thin":["各营调拨","战团许出的物资迟迟未到，各营派人到城里追问。"]},"前夜":{"chief":["祖祠夜巡","祖祠一带发生冲突，亲卫正在查点当夜的哨位。"],"keeper":["祖祠夜巡","档案馆小屋传出打斗声，年轻萨满赶来守住物资名册。"],"quiet":["祖祠夜巡","换岗的哨兵平安交班。有人把一件没有徽记的旧物退了回去。"]},"指挥":{"take":["力量之厅的军令","战时号令改由血蹄战团统筹。各营照新令重新领取口粮，氏族世袭没有在会上改写。"],"hold":["力量之厅的军令","会议保留大酋长的统兵权，血蹄战士仍打头阵。"],"vacant":["力量之厅的军令","战时统兵席暂缺，各氏族先管自己的兵，军需各领各的。"]},"路线":{"flank":["北地通行","霜狼斥候先出发，裂石步兵准备跟进，沿途驿站不再往外租马。"],"siege":["北地通行","裂石获准分兵前往鸦巢方向，王城的补给车开始分装两路用的铁料。"],"passage":["北地通行","军队给灰鬃迁徙队留出通道，裂蹄牛和载着幼崽的车先过山口。"]}},"records":{"depot":["借出的马车","折返线让出了押运马车，救济站多收了一车药草。马行要求下一趟先付押金。"],"resell":["一张券两种价","折返线在市集转卖旧券，几家店开始拒收没有原始签印的票据。"],"testify":["空出来的首通位","折返线抽人去核对账页，原定的首通队只好重新招募。"],"drift":["没人赴约","钟楼下队在约定的副本门前等到关门，随后把空出的名额公开招募。"],"guide":["公开的近路","钟楼下队把绕开断桥的路线贴到公会墙上，后来者不必再向带路人付钱。"],"audit":["验券长桌","钟楼下队出钱补差额，用回收来的旧券比对签印。几家铺子愿意参与公开核账。"],"toll":["按趟收费","钟楼下队包下两辆驮车，按趟收运费。有人付不起，只好等教区的免费车。"],"pass":["雪地上的路标","灰线邮局把探过的雪道标给迁徙队，车队能绕过最窄的山口。"],"sell":["皮纸上的捷径","灰线邮局把地图卖给了军需商，驿站可以照图发货，普通旅人只看得到价目。"],"loss":["断在雪里的绳","勘路队折损了驮具，灰线邮局先退了预付款。排队等消息的商旅另找向导。"],"pair":["公会墙上的联名","折返线和钟楼下队把两家公会的押运时刻写在同一张告示上，空位先让给救济站。"],"split":["分开的招募榜","两家公会各自招人，不再共用发车名单。新来的玩家在两张招募纸之间比价。"]},"places":["血蹄王城","力量之厅","裂蹄营地","裂石堡","霜狼村","先祖之柱","雪蹄村","风嚎哨站","碎骨码头"]},day,area).current(after,record,record.纪年版===126?season.news(record,date,after):pilot.bulletin(record,date));
+})({"north":{"拉拢":{"pledge":["各营调拨","战团拿出压在库里的武具，两处营地愿意听一听换帅的提案。"],"thin":["各营调拨","战团许出的物资迟迟未到，各营派人到城里追问。"]},"前夜":{"chief":["祖祠夜巡","祖祠一带发生冲突，亲卫正在查点当夜的哨位。"],"keeper":["祖祠夜巡","档案馆小屋传出打斗声，年轻萨满赶来守住物资名册。"],"clash":["王城夜战","换岗期间发生冲突，亲卫正在清点伤亡。"],"quiet":["祖祠夜巡","换岗的哨兵平安交班。有人把一件没有徽记的旧物退了回去。"]},"指挥":{"take":["力量之厅的军令","战时号令改由血蹄战团统筹。各营照新令重新领取口粮，氏族世袭没有在会上改写。"],"hold":["力量之厅的军令","会议保留大酋长的统兵权，血蹄战士仍打头阵。"],"vacant":["力量之厅的军令","战时统兵席暂缺，各氏族先管自己的兵，军需各领各的。"]},"路线":{"flank":["北地通行","霜狼斥候先出发，裂石步兵准备跟进，沿途驿站不再往外租马。"],"siege":["北地通行","裂石获准分兵前往鸦巢方向，王城的补给车开始分装两路用的铁料。"],"passage":["北地通行","军队给灰鬃迁徙队留出通道，裂蹄牛和载着幼崽的车先过山口。"]}},"records":{"depot":["借出的马车","折返线让出了押运马车，救济站多收了一车药草。马行要求下一趟先付押金。"],"resell":["一张券两种价","折返线在市集转卖旧券，几家店开始拒收没有原始签印的票据。"],"testify":["空出来的首通位","折返线抽人去核对账页，原定的首通队只好重新招募。"],"drift":["没人赴约","钟楼下队在约定的副本门前等到关门，随后把空出的名额公开招募。"],"guide":["公开的近路","钟楼下队把绕开断桥的路线贴到公会墙上，后来者不必再向带路人付钱。"],"audit":["验券长桌","钟楼下队出钱补差额，用回收来的旧券比对签印。几家铺子愿意参与公开核账。"],"toll":["按趟收费","钟楼下队包下两辆驮车，按趟收运费。有人付不起，只好等教区的免费车。"],"pass":["雪地上的路标","灰线邮局把探过的雪道标给迁徙队，车队能绕过最窄的山口。"],"sell":["皮纸上的捷径","灰线邮局把地图卖给了军需商，驿站可以照图发货，普通旅人只看得到价目。"],"loss":["断在雪里的绳","勘路队折损了驮具，灰线邮局先退了预付款。排队等消息的商旅另找向导。"],"pair":["公会墙上的联名","折返线和钟楼下队把两家公会的押运时刻写在同一张告示上，空位先让给救济站。"],"split":["分开的招募榜","两家公会各自招人，不再共用发车名单。新来的玩家在两张招募纸之间比价。"]},"places":["血蹄王城","力量之厅","裂蹄营地","裂石堡","霜狼村","先祖之柱","雪蹄村","风嚎哨站","碎骨码头"]},day,area).current(after,record,record.纪年版===126?season.news(record,date,after):pilot.bulletin(record,date));
     if(record.首月版)front143.officesUpdate(record,after,story,offices,confirmed,rejected);
 after.世界数据._编年=record;
     const currentView=sheet(after),front=currentView?.local;
