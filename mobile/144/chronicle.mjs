@@ -2831,6 +2831,7 @@ if(!humanSide&&d===29&&!r.血蹄?.前夜&&events.phase(s,'night')!=='before')ret
     if(r.首月版){
       const event=front143.cue(s,r,world,available,here);
       out.battle=event.text;
+      if(out.battle&&s.主角面板.等级<6)out.battle+='若交战，主角Lv.'+s.主角面板.等级+'，本场无单位满足集群等级差。杂兵也要分列，分开豁免、扣血，不能共池。';
       out.front=event.names;
       out.events=front143.candidates(s,r);
       out.revisit=Object.values(r.待证||{}).map(v=>v.text).join('\n');
