@@ -2506,13 +2506,21 @@ if(!humanSide&&d===29&&!r.血蹄?.前夜&&events.phase(s,'night')!=='before')ret
      const unique=short.length>=2&&[...all].filter(x=>x.split('·')[0]===short).length===1;
      if(r.光辉?.仪式?.key==='ascend'&&n==='奥勒留四世'||['宫本武藏','紫罗兰','赫恩·瓦尔德'].includes(n)||typeof n!=='string'||!n||n.length>48||[before,after].some(s=>n===s.主角面板.姓名||s.异人玩家?.[n])||world?.角色?.玩家?.[n]||
        !(actors.has(n)||before.NPC档案?.[n]||after.NPC档案?.[n]||world?.角色?.NPC?.[n])||
-       !facts.some(q=>{
+       !facts.some((q,factIndex)=>{
         if(/未死|没死|不曾|并未|没有|险些|差点|假死|濒死|复活|生还|救活|否认|误报|遗言中|梦见|传说|误以为|以为|或将|将死|诈死|似已|怀疑|推测|误传/.test(q))return false;
         const shown=q.includes(n)?n:unique?short:'';
         const pos=shown?q.indexOf(shown):-1;
         if(pos<0||/据说|传闻|听说|谣言|未遂|如果|虚报|传言|险些|似乎|濒死|将会|假如|死亡名单|复生|拒绝相信|[?？]/.test(q))return false;
         const t=q.slice(pos+shown.length);
-        if(/(?:斩杀|刺死|击毙|杀死|处决)了?$/.test(q.slice(0,pos))&&!/未能|试图|企图|打算|没能|阻止|不曾|想要|若|可能|宣称|声称|要去|准备|将要|计划/.test(q.slice(0,pos)))return true;
+        const survives=facts.slice(factIndex+1).some(next=>{
+          const match=next.includes(n)?n:unique&&next.includes(short)?short:'';
+          if(!match||/传闻|假如|据说|以为|听说|能否|尝试|试图|没能|未能|希望|如果|[?？]/.test(next))return false;
+          const afterName=next.slice(next.indexOf(match)+match.length);
+          return /^(?:[，, ]|随后|最终|其实|已经|确认|被确认|当场|成功|又|仍然|竟然|已)*(?:活了下来|活着|没有死|没死|尚在人世|幸存|生还|复活|苏醒|死而复生|被.{0,6}救活|被抢救回来)/.test(afterName)||
+            /(?:救活|复活)了?$/.test(next.slice(0,next.indexOf(match)))&&/^(?:本人)?(?:$|[，,。！、；])/.test(afterName);
+        });
+        if(survives)return false;
+        if(/^(?:本人)?(?:$|[\s，,。！、；…）”」]|并且|之后|以后|随即)/.test(t)&&/(?:斩杀|刺死|击毙|杀死|处决)了?$/.test(q.slice(0,pos))&&!/未能|试图|企图|打算|没能|阻止|不曾|想要|若|可能|宣称|声称|要去|准备|将要|计划/.test(q.slice(0,pos)))return true;
         return /^(?:本人)?(?:[，, ]|已经|最终|当场|当夜|被确认|确认|确已|伤重|因伤|失血过多|不治|抢救无效|在场|宣告|已|刚刚|终于|正式|彻底)*(?:死亡|身亡|丧生|毙命|断气|战死|死去|死了|丧命|去世|驾崩|咽下了?最后一口气|死于|阵亡|牺牲|被杀死|被斩杀|被刺死|被处决)(?!未遂|的消息|的传闻|的谣言|的可能|名单|证明)/u.test(t)&&
          !/被(?:杀死|刺死|处决|斩杀)的(?:谣言|消息)/.test(t)&&
          !/未能|没能|防止|阻止|阻拦|避免|免于|传出|听到|听见|假设|谎报|担心/.test(q.slice(0,pos));
