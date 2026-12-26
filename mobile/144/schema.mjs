@@ -2719,7 +2719,7 @@ function openingResources(visible){
  const radar=panels.filter(p=>p.includes('{战局雷达}'));
  if(radar.length!==1||panels.filter(p=>p.includes('{回合清算}')).length!==1)return ()=>{};
  const lines=panels.join('\n').split(/\r?\n/);
- const bars=radar[0].split(/\r?\n/).map(line=>line.match(/^\s*\|\s*(?:友方|敌方|中立)\s*[:：]\s*([^|]+?)\s*\|.*?\bHP\s*(\d+)\s*\/\s*(\d+).*?\bMP\s*(\d+)\s*\/\s*(\d+)/i)).filter(Boolean);
+ const bars=radar[0].split(/\r?\n/).map(line=>line.match(/^\s*\|\s*(?:友方|敌方|中立)\s*(?:[（(][^|()（）]+[)）])?\s*[:：]\s*([^|]+?)\s*\|.*?\bHP\s*(\d+)\s*\/\s*(\d+).*?\bMP\s*(\d+)\s*\/\s*(\d+)/i)).filter(Boolean);
  return (full,name,original,lost)=>{
    const matches=n=>n===full||n===name;
    const rows=bars.filter(m=>matches(m[1]));
@@ -2944,7 +2944,7 @@ function combatRounds(body) {
     for (const part of panel.split(/(?=\{回合清算\})/)) {
       const id=part.match(/\|\s*回合\s*[:：]\s*第?\s*\[?(\d+)/)?.[1];
       if (id) number=id;
-      for (const [,raw] of part.matchAll(/\|\s*(?:->\s*)?(?:友方|敌方|中立|攻方|守方)\s*[：:]\s*\[?([^\]|\r\n(（]+)/g)) {
+      for (const [,raw] of part.matchAll(/\|\s*(?:->\s*)?(?:友方|敌方|中立|攻方|守方)\s*(?:[（(][^|()（）\r\n]+[)）])?\s*[：:]\s*\[?([^\]|\r\n(（]+)/g)) {
         const name=raw.trim();
         if (name && name!=='无') participants.add(name);
       }
