@@ -25607,7 +25607,7 @@ const facts=stat142+Object.entries(other).filter(([label,val])=>!(isCombat142&&[
       setHidden84(button,!!module&&blocked.has(module));
     });
   }
-  const api = {open,close,refresh107:scheduleMount,guide107:manual107.replay,moduleVisibility,toggle:()=>shell?.hidden ? open() : close(),select,openFormal,dispose,statusRendered:(data,stamp)=>{
+  const api = {open,close,refresh107:scheduleMount,guide107:manual107.replay,fontControl144,moduleVisibility,toggle:()=>shell?.hidden ? open() : close(),select,openFormal,dispose,statusRendered:(data,stamp)=>{
       renderedFormal=data||null;
       if(stamp)recoveredMapMessage=globalThis.__aeuLastDisplayRow(window.parent.SillyTavern.getContext())?.live;
       globalThis.__AEU_VARIABLES__?.formalUpdated?.(data,stamp);mount();},nativeMounting:false};
@@ -26014,7 +26014,7 @@ function syncTitle105(shell, button, choices, shelf, active, label, attr) {
       }).join('');
       actions.innerHTML=`
 ${footerActions}<details><summary>界面设置</summary><div><button type="button" data-aeu-phone-action="guide">重看操作提示</button></div></details>`;
-      actions.querySelector('details>div').prepend(fontControl144(shell));dialog.appendChild(actions);
+      actions.querySelector('details>div').prepend(globalThis.__AEU_SHELL__.fontControl144(shell));dialog.appendChild(actions);
       actions.addEventListener('click',event=>{
         const trigger=event.target.closest('[data-aeu-phone-action]');if(!trigger||trigger.disabled)return;
         if(trigger.dataset.aeuPhoneAction==='guide'){

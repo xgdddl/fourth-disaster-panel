@@ -1805,7 +1805,7 @@ const records137=(function records137(day,area,fraction,proof){
    const k=f.佐证||{};
    return d>=8&&d<=14&&!f.停庆&&!fallen(f,d)&&!k.避难&&f.抵达?.key!=='东路';
  }
- function front(r,s){
+ function front(r,s,story=''){
    const n=day(s),f=r.四域,k=f.佐证,order=r.血蹄?.路线;
    const road=f.军路||order;
    if(road&&(!f.抵达||f.抵达.key==='受阻'&&f.军路?.day>f.抵达.day)){
@@ -2596,7 +2596,7 @@ if(!humanSide&&d===29&&!r.血蹄?.前夜&&events.phase(s,'night')!=='before')ret
    set(tower,'独立',99,{charter:falls(99)?65:37,regency:47},dead('奥莉薇娅·夜风',99)?'regency':null);
    regional.prepare(r,before,s,world,story);
    const south=r.血蹄?.路线;
-   if(r.首月版)records137.front(r,s);
+   if(r.首月版)records137.front(r,s,story);
    else if(south&&south.day<=136&&now>=136)set(court,'边报',136,null,{flank:'scouts',siege:'split',passage:'convoy'}[south.key]);
    set(a,'异人',179,regional.bias(r,{relief:38,broker:21,witness:a.名册?.key==='copy'?62:35}));
    society.southern(r,before,s,world);
