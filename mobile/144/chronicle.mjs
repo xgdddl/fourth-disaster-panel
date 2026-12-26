@@ -2507,6 +2507,17 @@ if(!humanSide&&d===29&&!r.血蹄?.前夜&&events.phase(s,'night')!=='before')ret
      if(r.光辉?.仪式?.key==='ascend'&&n==='奥勒留四世'||['宫本武藏','紫罗兰','赫恩·瓦尔德'].includes(n)||typeof n!=='string'||!n||n.length>48||[before,after].some(s=>n===s.主角面板.姓名||s.异人玩家?.[n])||world?.角色?.玩家?.[n]||
        !(actors.has(n)||before.NPC档案?.[n]||after.NPC档案?.[n]||world?.角色?.NPC?.[n])||
        !facts.some((q,factIndex)=>{
+        const target=q.includes(n)?n:unique&&q.includes(short)?short:'';
+        if(!target||/据说|传闻|听说|谣言|传言|假如|如果|[?？]/.test(q))return false;
+        const fragments=q.split(/[，,；;]/);
+        const at=fragments.findIndex(f=>f.includes(target));
+        const subject=fragments[at];
+        if(/(?:救援|营救|保护|掩护|护送|援救|救助|为救|为救出|替|为了?)了?$/.test(subject.slice(0,subject.indexOf(target))))return false;
+        // 一句话可能同时报告数人的死伤，只保留与被核实者同一主语的存亡证据。
+        const other=f=>[...all].some(a=>a!==n&&f.trimStart().startsWith(a));
+        const end=fragments.findIndex((f,j)=>j>at&&other(f));
+        const start=at>0&&fragments.slice(0,at).some(f=>other(f)&&/生还|幸存|救活|未死|复活/.test(f))?at:0;
+        q=fragments.slice(start,end<0?undefined:end).join('，');
         if(/未死|没死|不曾|并未|没有|险些|差点|假死|濒死|复活|生还|救活|否认|误报|遗言中|梦见|传说|误以为|以为|或将|将死|诈死|似已|怀疑|推测|误传/.test(q))return false;
         const shown=q.includes(n)?n:unique?short:'';
         const pos=shown?q.indexOf(shown):-1;
