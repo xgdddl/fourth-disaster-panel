@@ -1506,7 +1506,7 @@ if(n!==d)return n>d?'past':'before';
  }
  function relevant(id,k,q){
    if(!topics[k].test(q)&&!(id.endsWith('0')&&fight.test(q)))return false;
-   if(id.endsWith('0')&&!fight.test(q))return false;
+   if(id.endsWith('0')&&(!fight.test(q)||/回忆|转述|复述|作证|口供|证词|战斗装甲|昨夜的|曾经的|上次的|交手经过|交锋经过/.test(q)))return false;
    if(id==='G1'&&!/稳住|稳固|稳定|平息|平稳|缓和|控制住|压住|压制|平复/.test(q))return false;
    if(id==='G2'&&!/损|破坏|破裂|撕裂|打断|中断|裂开|崩裂|碎裂|松动/.test(q))return false;
    if(proofWords[id]&&!proofWords[id].test(q))return false;
